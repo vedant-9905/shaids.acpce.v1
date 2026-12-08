@@ -256,8 +256,19 @@ function mapTeam(r: Record<string, any>): TeamMember {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function mapStaff(r: Record<string, any>): StaffMember {
+    const nameStr = String(r.name || '');
+    const desigStr = String(r.designation || '');
+    const isHod = /shilpali\s+(?:[a-z]+\.?\s+)?bansu/i.test(nameStr) || /\bhod\b|head\s+of\s+(?:the\s+)?department/i.test(desigStr);
+    const isPrincipal = /sawata\s+(?:[a-z]+\.?\s+)?deore/i.test(nameStr);
+    const rawImg = typeof r.image_url === 'string' ? r.image_url.trim() : '';
+    const isMissingOrStock = !rawImg || rawImg.includes('unsplash.com');
+    const resolvedImage = isMissingOrStock
+        ? (isHod ? '/images/hod.png' : isPrincipal ? '/images/principal.png' : r.image_url)
+        : r.image_url;
+
     return {
         ...r,
+        image_url: resolvedImage,
         expertise: Array.isArray(r.expertise) ? r.expertise : []
     } as StaffMember;
 }
