@@ -93,7 +93,7 @@ export function EventsClient() {
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.25 }}
-                className="mb-14 flex flex-wrap items-center justify-center gap-2 md:gap-3"
+                className="mb-12 flex flex-wrap items-center justify-center gap-2 md:gap-3"
                 role="group"
                 aria-label="Filter events by category"
             >
@@ -119,164 +119,170 @@ export function EventsClient() {
                 ))}
             </motion.div>
 
-            {/* Department Flagship Fests Banner Grid */}
-            <div className="mb-20 space-y-6">
-                <div className="flex items-center gap-3">
+            {/* Main Events Column + Sticky Right Flagship Fests Pane */}
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px] gap-8 items-start">
+                {/* Left Main Content: Events */}
+                <div className="min-w-0 space-y-14">
+                    {/* Upcoming / Active Events Section */}
+                    {upcomingEvents.length > 0 && (
+                        <div className="space-y-6">
+                            <motion.div
+                                initial={{ opacity: 0, x: -20 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true, amount: 'some' }}
+                                className="flex items-center gap-3"
+                            >
+                                <Calendar className="text-primary w-5 h-5 shrink-0" aria-hidden="true" />
+                                <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Upcoming &amp; Live Events</h2>
+                                <span className="px-2.5 py-0.5 rounded-full bg-primary/20 text-primary text-xs font-bold border border-primary/30">
+                                    {upcomingEvents.length}
+                                </span>
+                                <div className="h-px flex-1 bg-gradient-to-r from-black/10 dark:from-white/10 to-transparent" aria-hidden="true" />
+                            </motion.div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-6">
+                                {upcomingEvents.map((evt, idx) => (
+                                    <motion.div
+                                        key={evt.id}
+                                        initial={{ opacity: 0, y: 30 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        viewport={{ once: true, amount: 'some' }}
+                                        transition={{ duration: 0.5, delay: idx * 0.08, ease: "easeOut" }}
+                                        className="min-w-0"
+                                    >
+                                        <EventCard
+                                            id={evt.id}
+                                            title={evt.title}
+                                            date={formatDisplayDate(evt.date, evt.end_date)}
+                                            location={evt.location}
+                                            description={evt.description}
+                                            image_url={evt.image_url}
+                                            has_registration={evt.has_registration}
+                                            registration_url={evt.registration_url}
+                                            type={evt.type}
+                                            isPast={false}
+                                        />
+                                    </motion.div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Past Events Section */}
+                    {pastEvents.length > 0 && (
+                        <div className="space-y-6">
+                            <motion.div
+                                initial={{ opacity: 0, x: -20 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true, amount: 'some' }}
+                                className="flex items-center gap-3"
+                            >
+                                <h2 className="text-xl md:text-2xl font-bold tracking-tight text-muted-foreground">Past Event Highlights</h2>
+                                <span className="px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/5 text-muted-foreground text-xs font-bold border border-black/10 dark:border-white/10">
+                                    {pastEvents.length}
+                                </span>
+                                <div className="h-px flex-1 bg-gradient-to-r from-black/10 dark:from-white/10 to-transparent" aria-hidden="true" />
+                            </motion.div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-6">
+                                {pastEvents.map((evt, idx) => (
+                                    <motion.div
+                                        key={evt.id}
+                                        initial={{ opacity: 0, y: 30 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        viewport={{ once: true, amount: 'some' }}
+                                        transition={{ duration: 0.5, delay: idx * 0.06, ease: "easeOut" }}
+                                        className="min-w-0"
+                                    >
+                                        <EventCard
+                                            id={evt.id}
+                                            title={evt.title}
+                                            date={formatDisplayDate(evt.date, evt.end_date)}
+                                            location={evt.location}
+                                            description={evt.description}
+                                            image_url={evt.image_url}
+                                            has_registration={false}
+                                            type={evt.type}
+                                            isPast={true}
+                                        />
+                                    </motion.div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Empty State */}
+                    {filteredEvents.length === 0 && (
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.5 }}
+                            className="p-16 text-center border border-dashed rounded-[2.5rem] border-black/10 dark:border-white/10 text-muted-foreground italic bg-black/[0.02] dark:bg-white/[0.02]"
+                        >
+                            No events found in &ldquo;{selectedCategory}&rdquo; at this time.
+                        </motion.div>
+                    )}
+                </div>
+
+                {/* Right Sidebar: Sticky Annual Flagship Fests */}
+                <aside aria-label="Annual Flagship Fests" className="min-w-0 space-y-6 lg:sticky lg:top-28">
                     <motion.div
-                        initial={{ opacity: 0, x: -20 }}
+                        initial={{ opacity: 0, x: 20 }}
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true, amount: 'some' }}
-                        className="flex items-center gap-3 w-full"
+                        className="flex items-center gap-3"
                     >
                         <Sparkles className="text-primary w-5 h-5 shrink-0" aria-hidden="true" />
-                        <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Annual Flagship Fests</h2>
+                        <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">
+                            Flagship Fests
+                        </h2>
                         <div className="h-px flex-1 bg-gradient-to-r from-black/10 dark:from-white/10 to-transparent" aria-hidden="true" />
                     </motion.div>
-                </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {fests.map((fest, idx) => {
-                        const Icon = fest.icon;
-                        return (
-                            <motion.div
-                                key={fest.title}
-                                initial={{ opacity: 0, y: 30 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true, amount: 'some' }}
-                                transition={{ duration: 0.5, delay: idx * 0.12, ease: "easeOut" }}
-                                whileHover={{ y: -6, transition: { duration: 0.25 } }}
-                                className="min-w-0"
-                            >
-                                <Link
-                                    href={fest.href}
-                                    className={`block h-full p-7 rounded-[2.5rem] border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/90 dark:bg-gradient-to-b dark:from-white/[0.06] dark:to-transparent backdrop-blur-2xl space-y-4 shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] relative overflow-hidden group transition-all duration-300 hover:border-black/20 dark:hover:border-white/30 ${fest.glowColor}`}
+                    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-1 gap-4">
+                        {fests.map((fest, idx) => {
+                            const Icon = fest.icon;
+                            return (
+                                <motion.div
+                                    key={fest.title}
+                                    initial={{ opacity: 0, y: 20 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true, amount: 'some' }}
+                                    transition={{ duration: 0.45, delay: idx * 0.08, ease: "easeOut" }}
+                                    whileHover={{ y: -4, transition: { duration: 0.2 } }}
+                                    className="min-w-0"
                                 >
-                                    <div className={`absolute top-0 right-0 w-36 h-36 bg-gradient-to-br ${fest.accent} rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-700`} aria-hidden="true" />
-                                    <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-black/10 dark:via-white/20 to-transparent z-10 pointer-events-none" aria-hidden="true" />
+                                    <Link
+                                        href={fest.href}
+                                        className={`block h-full p-6 rounded-[2rem] border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/90 dark:bg-gradient-to-b dark:from-white/[0.06] dark:to-transparent backdrop-blur-2xl space-y-3 shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] relative overflow-hidden group transition-all duration-300 hover:border-black/20 dark:hover:border-white/30 ${fest.glowColor}`}
+                                    >
+                                        <div className={`absolute top-0 right-0 w-28 h-28 bg-gradient-to-br ${fest.accent} rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-700`} aria-hidden="true" />
+                                        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-black/10 dark:via-white/20 to-transparent z-10 pointer-events-none" aria-hidden="true" />
 
-                                    <div className="flex items-center justify-between">
-                                        <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border ${fest.badgeBg}`}>
-                                            {fest.subtitle}
-                                        </span>
-                                        <div className="w-9 h-9 rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 flex items-center justify-center text-muted-foreground group-hover:text-foreground group-hover:bg-black/10 dark:group-hover:bg-white/10 group-hover:scale-110 transition-all">
-                                            <ArrowRight size={15} className="group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border ${fest.badgeBg}`}>
+                                                {fest.subtitle}
+                                            </span>
+                                            <div className="w-8 h-8 rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 flex items-center justify-center text-muted-foreground group-hover:text-foreground group-hover:bg-black/10 dark:group-hover:bg-white/10 group-hover:scale-110 transition-all shrink-0">
+                                                <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                                            </div>
                                         </div>
-                                    </div>
 
-                                    <div className="flex items-center gap-2.5">
-                                        <Icon className="w-5 h-5 text-foreground shrink-0 group-hover:scale-110 transition-transform duration-300" aria-hidden="true" />
-                                        <h3 className="text-xl md:text-2xl font-black text-foreground tracking-tight">{fest.title}</h3>
-                                    </div>
+                                        <div className="flex items-center gap-2">
+                                            <Icon className="w-4 h-4 text-foreground shrink-0 group-hover:scale-110 transition-transform duration-300" aria-hidden="true" />
+                                            <h3 className="text-lg font-black text-foreground tracking-tight">{fest.title}</h3>
+                                        </div>
 
-                                    <p className="text-xs text-muted-foreground leading-relaxed font-medium">
-                                        {fest.desc}
-                                    </p>
-                                </Link>
-                            </motion.div>
-                        );
-                    })}
-                </div>
+                                        <p className="text-xs text-muted-foreground leading-relaxed font-medium">
+                                            {fest.desc}
+                                        </p>
+                                    </Link>
+                                </motion.div>
+                            );
+                        })}
+                    </div>
+                </aside>
             </div>
-
-            {/* Upcoming / Active Events Section */}
-            {upcomingEvents.length > 0 && (
-                <div className="mb-20 space-y-8">
-                    <motion.div
-                        initial={{ opacity: 0, x: -20 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true, amount: 'some' }}
-                        className="flex items-center gap-3"
-                    >
-                        <Calendar className="text-primary w-5 h-5 shrink-0" aria-hidden="true" />
-                        <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Upcoming &amp; Live Events</h2>
-                        <span className="px-2.5 py-0.5 rounded-full bg-primary/20 text-primary text-xs font-bold border border-primary/30">
-                            {upcomingEvents.length}
-                        </span>
-                        <div className="h-px flex-1 bg-gradient-to-r from-black/10 dark:from-white/10 to-transparent" aria-hidden="true" />
-                    </motion.div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {upcomingEvents.map((evt, idx) => (
-                            <motion.div
-                                key={evt.id}
-                                initial={{ opacity: 0, y: 30 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true, amount: 'some' }}
-                                transition={{ duration: 0.5, delay: idx * 0.08, ease: "easeOut" }}
-                                className="min-w-0"
-                            >
-                                <EventCard
-                                    id={evt.id}
-                                    title={evt.title}
-                                    date={formatDisplayDate(evt.date, evt.end_date)}
-                                    location={evt.location}
-                                    description={evt.description}
-                                    image_url={evt.image_url}
-                                    has_registration={evt.has_registration}
-                                    registration_url={evt.registration_url}
-                                    type={evt.type}
-                                    isPast={false}
-                                />
-                            </motion.div>
-                        ))}
-                    </div>
-                </div>
-            )}
-
-            {/* Past Events Section */}
-            {pastEvents.length > 0 && (
-                <div className="space-y-8">
-                    <motion.div
-                        initial={{ opacity: 0, x: -20 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true, amount: 'some' }}
-                        className="flex items-center gap-3"
-                    >
-                        <h2 className="text-xl md:text-2xl font-bold tracking-tight text-muted-foreground">Past Event Highlights</h2>
-                        <span className="px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/5 text-muted-foreground text-xs font-bold border border-black/10 dark:border-white/10">
-                            {pastEvents.length}
-                        </span>
-                        <div className="h-px flex-1 bg-gradient-to-r from-black/10 dark:from-white/10 to-transparent" aria-hidden="true" />
-                    </motion.div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {pastEvents.map((evt, idx) => (
-                            <motion.div
-                                key={evt.id}
-                                initial={{ opacity: 0, y: 30 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true, amount: 'some' }}
-                                transition={{ duration: 0.5, delay: idx * 0.06, ease: "easeOut" }}
-                                className="min-w-0"
-                            >
-                                <EventCard
-                                    id={evt.id}
-                                    title={evt.title}
-                                    date={formatDisplayDate(evt.date, evt.end_date)}
-                                    location={evt.location}
-                                    description={evt.description}
-                                    image_url={evt.image_url}
-                                    has_registration={false}
-                                    type={evt.type}
-                                    isPast={true}
-                                />
-                            </motion.div>
-                        ))}
-                    </div>
-                </div>
-            )}
-
-            {/* Empty State */}
-            {filteredEvents.length === 0 && (
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.5 }}
-                    className="p-20 text-center border border-dashed rounded-[2.5rem] border-black/10 dark:border-white/10 text-muted-foreground italic bg-black/[0.02] dark:bg-white/[0.02]"
-                >
-                    No events found in &ldquo;{selectedCategory}&rdquo; at this time.
-                </motion.div>
-            )}
         </div>
     );
 }

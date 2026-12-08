@@ -111,93 +111,19 @@ export function AchievementsClient() {
     };
 
     return (
-        <div className="relative space-y-20 overflow-x-clip">
+        <div className="relative space-y-14 overflow-x-clip">
             {/* Ambient Background Spotlight */}
             <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-primary/15 rounded-full blur-[140px] pointer-events-none -z-10" aria-hidden="true" />
 
-            {/* Header */}
-            <div className="text-center space-y-4 max-w-3xl mx-auto pt-6">
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.5 }}
-                    className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-black uppercase tracking-widest border border-primary/20 mb-2"
-                >
-                    <Trophy size={14} aria-hidden="true" /> Department Accolades
-                </motion.div>
-
-                <motion.h1
-                    initial={{ opacity: 0, y: 25 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
-                    className="text-4xl md:text-6xl font-black text-foreground tracking-tight leading-tight"
-                >
-                    Excellence &amp; <span className="text-gradient">Achievements Hub</span>
-                </motion.h1>
-
-                <motion.p
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
-                    className="text-muted-foreground text-sm md:text-base leading-relaxed mx-auto"
-                >
-                    Celebrating academic toppers, flagship college fests, national competition highlights, and student capstone innovation.
-                </motion.p>
-            </div>
-
-            {/* Annual Flagship Fests Section */}
-            <div className="space-y-6">
-                <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, amount: 'some' }}
-                    className="flex items-center gap-3"
-                >
-                    <h2 className="text-2xl font-bold tracking-tight text-foreground">Annual Flagship Fests &amp; Technical Arenas</h2>
-                    <div className="h-px flex-1 bg-gradient-to-r from-black/10 dark:from-white/10 to-transparent" aria-hidden="true" />
-                </motion.div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {collegeFests.map((fest, idx) => {
-                        const Icon = fest.icon;
-                        return (
-                            <motion.div
-                                key={fest.title}
-                                initial={{ opacity: 0, y: 30 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true, amount: 'some' }}
-                                transition={{ duration: 0.5, delay: idx * 0.12, ease: "easeOut" }}
-                                whileHover={{ y: -6, transition: { duration: 0.25 } }}
-                                className="min-w-0"
-                            >
-                                <Link href={fest.href} className="block group h-full">
-                                    <div className={`h-full p-8 rounded-[2.5rem] border ${fest.bg} space-y-4 shadow-xl dark:shadow-2xl transition-all duration-300 relative overflow-hidden`}>
-                                        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-black/10 dark:via-white/20 to-transparent z-10 pointer-events-none" aria-hidden="true" />
-
-                                        <div className="flex items-center justify-between">
-                                            <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border ${fest.badgeBg}`}>
-                                                {fest.category}
-                                            </span>
-                                            <div className="w-8 h-8 rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 flex items-center justify-center text-muted-foreground group-hover:text-foreground group-hover:bg-black/10 dark:group-hover:bg-white/10 group-hover:scale-110 transition-all">
-                                                <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
-                                            </div>
-                                        </div>
-
-                                        <div className="flex items-center gap-2">
-                                            <Icon className="w-5 h-5 text-foreground shrink-0 group-hover:scale-110 transition-transform duration-300" aria-hidden="true" />
-                                            <h3 className="text-2xl font-black text-foreground tracking-tight">{fest.title}</h3>
-                                        </div>
-
-                                        <p className="text-xs text-muted-foreground leading-relaxed font-medium">
-                                            {fest.desc}
-                                        </p>
-                                    </div>
-                                </Link>
-                            </motion.div>
-                        );
-                    })}
-                </div>
-            </div>
+            {/* Compact Intro Subtitle */}
+            <motion.p
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, ease: "easeOut" }}
+                className="text-center text-muted-foreground text-sm md:text-base leading-relaxed max-w-2xl mx-auto"
+            >
+                Celebrating academic toppers, flagship college fests, national competition highlights, and student capstone innovation.
+            </motion.p>
 
             {/* Clickable Achievement Portals */}
             <div className="space-y-6">
@@ -378,6 +304,60 @@ export function AchievementsClient() {
                     </div>
                 </div>
             )}
+
+            {/* Annual Flagship Fests Section */}
+            <div className="space-y-6 pt-6 border-t border-black/10 dark:border-white/10">
+                <motion.div
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 'some' }}
+                    className="flex items-center gap-3"
+                >
+                    <h2 className="text-2xl font-bold tracking-tight text-foreground">Annual Flagship Fests &amp; Technical Arenas</h2>
+                    <div className="h-px flex-1 bg-gradient-to-r from-black/10 dark:from-white/10 to-transparent" aria-hidden="true" />
+                </motion.div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {collegeFests.map((fest, idx) => {
+                        const Icon = fest.icon;
+                        return (
+                            <motion.div
+                                key={fest.title}
+                                initial={{ opacity: 0, y: 30 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true, amount: 'some' }}
+                                transition={{ duration: 0.5, delay: idx * 0.12, ease: "easeOut" }}
+                                whileHover={{ y: -6, transition: { duration: 0.25 } }}
+                                className="min-w-0"
+                            >
+                                <Link href={fest.href} className="block group h-full">
+                                    <div className={`h-full p-8 rounded-[2.5rem] border ${fest.bg} space-y-4 shadow-xl dark:shadow-2xl transition-all duration-300 relative overflow-hidden`}>
+                                        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-black/10 dark:via-white/20 to-transparent z-10 pointer-events-none" aria-hidden="true" />
+
+                                        <div className="flex items-center justify-between">
+                                            <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border ${fest.badgeBg}`}>
+                                                {fest.category}
+                                            </span>
+                                            <div className="w-8 h-8 rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 flex items-center justify-center text-muted-foreground group-hover:text-foreground group-hover:bg-black/10 dark:group-hover:bg-white/10 group-hover:scale-110 transition-all">
+                                                <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                                            </div>
+                                        </div>
+
+                                        <div className="flex items-center gap-2">
+                                            <Icon className="w-5 h-5 text-foreground shrink-0 group-hover:scale-110 transition-transform duration-300" aria-hidden="true" />
+                                            <h3 className="text-2xl font-black text-foreground tracking-tight">{fest.title}</h3>
+                                        </div>
+
+                                        <p className="text-xs text-muted-foreground leading-relaxed font-medium">
+                                            {fest.desc}
+                                        </p>
+                                    </div>
+                                </Link>
+                            </motion.div>
+                        );
+                    })}
+                </div>
+            </div>
         </div>
     );
 }
