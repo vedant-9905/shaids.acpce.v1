@@ -35,7 +35,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "SHAIDS | Student Hub for AI & Data Science - ACPCE",
+    default: "SHAIDS | Student Hub of AI & Data Science - ACPCE",
     template: "%s | SHAIDS ACPCE",
   },
   description:
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
   authors: [{ name: "Vedant Mahamunkar" }, { name: "Department of AI & DS, ACPCE" }],
   manifest: "/manifest.json",
   openGraph: {
-    title: "SHAIDS | Student Hub for AI & Data Science - ACPCE",
+    title: "SHAIDS | Student Hub of AI & Data Science - ACPCE",
     description:
       "Explore innovation, student research, hackathons, academic excellence, and annual flagship fests at ACPCE AI & DS Department.",
     url: SITE_URL,
@@ -69,7 +69,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "SHAIDS | Student Hub for AI & Data Science - ACPCE",
+    title: "SHAIDS | Student Hub of AI & Data Science - ACPCE",
     description:
       "Official portal of the Department of Artificial Intelligence & Data Science at A. C. Patil College of Engineering.",
     images: [DEFAULT_OG_IMAGE.url],

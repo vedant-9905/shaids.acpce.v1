@@ -5,7 +5,7 @@ export const DEFAULT_OG_IMAGE = {
     url: `${SITE_URL}/og-image.jpg`,
     width: 1200,
     height: 630,
-    alt: 'SHAIDS — Student Hub for AI & Data Science at ACPCE',
+    alt: 'SHAIDS — Student Hub of AI & Data Science at ACPCE',
 };
 
 interface BuildPageMetadataOptions {

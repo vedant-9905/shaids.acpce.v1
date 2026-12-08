@@ -3,7 +3,7 @@ import { buildPageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
     title: 'Terms of Use',
-    description: 'Terms of Use for the SHAIDS website — Student Hub for AI & Data Science at A. C. Patil College of Engineering.',
+    description: 'Terms of Use for the SHAIDS website — Student Hub of AI & Data Science at A. C. Patil College of Engineering.',
     path: '/terms',
 });
 

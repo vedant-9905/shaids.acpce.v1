@@ -1,4 +1,4 @@
-# SHAIDS – Student Hub for AI & Data Science
+# SHAIDS – Student Hub of AI & Data Science
 
 > Official production web platform for the **Department of Artificial Intelligence & Data Science** at **A. C. Patil College of Engineering (ACPCE)**, Navi Mumbai.
 

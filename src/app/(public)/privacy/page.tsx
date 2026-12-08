@@ -3,7 +3,7 @@ import { buildPageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
     title: 'Privacy Policy',
-    description: 'Privacy Policy for the SHAIDS website — Student Hub for AI & Data Science at A. C. Patil College of Engineering.',
+    description: 'Privacy Policy for the SHAIDS website — Student Hub of AI & Data Science at A. C. Patil College of Engineering.',
     path: '/privacy',
 });
 
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
 
                 <h2>1. Who We Are</h2>
                 <p>
-                    SHAIDS (Student Hub for Artificial Intelligence &amp; Data Science) is the official digital platform of the
+                    SHAIDS (Student Hub of Artificial Intelligence &amp; Data Science) is the official digital platform of the
                     Department of Artificial Intelligence &amp; Data Science at A. C. Patil College of Engineering (ACPCE),
                     Navi Mumbai, Maharashtra, India. This website is operated and maintained by the SHAIDS Tech Team.
                 </p>

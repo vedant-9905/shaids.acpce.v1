@@ -1,7 +1,7 @@
 # Terms of Use
 
 **Effective Date:** November 2026  
-**Project:** SHAIDS – Student Hub for AI & Data Science  
+**Project:** SHAIDS – Student Hub of AI & Data Science  
 **Institution:** Department of Artificial Intelligence & Data Science, A. C. Patil College of Engineering (ACPCE), Navi Mumbai  
 **Maintainer / Author:** Vedant Mahamunkar
 
