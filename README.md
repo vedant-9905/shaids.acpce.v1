@@ -108,7 +108,7 @@ shaids-website-v1.0/
 │   └── lib/
 │       ├── seo.ts                # Canonical URL, OpenGraph, and Twitter metadata builder
 │       ├── supabase.ts           # Supabase client, client image compression, media upload/delete
-│       ├── supabase-schema.sql   # Complete database DDL (267 lines)
+│       ├── supabase-schema.sql   # Complete database DDL & hardened RLS policies (321 lines)
 │       ├── use-dialog.ts         # Accessible Escape, scroll-lock & Tab focus-trap hook
 │       └── utils.ts              # cn(), sanitizeSafeUrl(), formatDisplayDate()
 ├── next.config.ts                # Image optimization formats, remote patterns, dev origins
@@ -189,7 +189,7 @@ shaids-website-v1.0/
 
 ## Database Schema
 
-12 Supabase PostgreSQL tables with Row-Level Security enabled:
+12 Supabase PostgreSQL tables with Row-Level Security enabled (public read `SELECT`, authenticated-only `INSERT`/`UPDATE`/`DELETE` via `auth.role() = 'authenticated'`):
 
 | Table | Purpose | Key Columns |
 |---|---|---|
@@ -305,7 +305,7 @@ Accessible at `/admin` (authenticated via Supabase Auth in `AdminShell` with a 3
 | **v1.5** | `main` | Oct 2026 | Framer Motion 14 interactive hover physics, sitemap sync |
 | **v1.6** | `main` | Oct 2026 | Network polling reduction, `ContentContext` memoization, per-route SEO metadata |
 | **v1.7** | `main` | Nov 2026 | Next.js `16.4.6` security upgrade, Vercel Speed Insights, `AdminShell` auth guard |
-| **v1.8** | `main` | Dec 2026 | Official Principal & HoD portraits/messages + Technical Secretary message; verified PEOs, PSOs & added PO 1–11; sticky right-sidebar Flagship Fests on `/events`; simplified `/about/achievements` header & section order; LinkedIn link in footer & JSON-LD; `"Student Hub of AI & Data Science"` branding consistency; client-side WebP/JPEG upload compression; fixed Admin modal focus-stealing & cold-load detail page guards |
+| **v1.8** | `main` | Dec 2026 | Official Principal & HoD portraits/messages + Technical Secretary message; verified PEOs, PSOs & added PO 1–11; sticky right-sidebar Flagship Fests on `/events`; simplified `/about/achievements` header & section order; LinkedIn link in footer & JSON-LD; `"Student Hub of AI & Data Science"` branding consistency; client-side WebP/JPEG upload compression; fixed Admin modal focus-stealing & cold-load detail page guards; hardened Supabase table & storage RLS policies |
 
 ---
 
