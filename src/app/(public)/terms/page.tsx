@@ -13,7 +13,7 @@ export default function TermsPage() {
         <article className="min-h-[100dvh] pt-32 pb-20 px-4">
             <div className="container mx-auto max-w-3xl prose dark:prose-invert prose-sm md:prose-base text-foreground">
                 <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-2 text-foreground">Terms of Use</h1>
-                <p className="text-muted-foreground text-sm mb-8">Last updated: October {year}</p>
+                <p className="text-muted-foreground text-sm mb-8">Last updated: December {year}</p>
 
                 <h2>1. Acceptance</h2>
                 <p>
@@ -73,7 +73,7 @@ export default function TermsPage() {
 
                 <h2>7. External Links</h2>
                 <p>
-                    This website may contain links to external websites (e.g., ACPCE, Unsplash, GitHub). We are not
+                    This website may contain links to external websites (e.g., ACPCE, LinkedIn, Instagram, Unsplash, GitHub). We are not
                     responsible for the content or privacy practices of those external sites.
                 </p>
 
@@ -101,7 +101,8 @@ export default function TermsPage() {
                 <p>
                     For any queries regarding these Terms, please contact the Department of AI &amp; DS at ACPCE, Navi Mumbai,
                     or reach us via our{' '}
-                    <a href="https://instagram.com/shaids_acpce/" target="_blank" rel="noopener noreferrer">Instagram page</a>.
+                    <a href="https://instagram.com/shaids_acpce/" target="_blank" rel="noopener noreferrer">Instagram page</a> or{' '}
+                    <a href="https://www.linkedin.com/company/shaids-acpce" target="_blank" rel="noopener noreferrer">LinkedIn page</a>.
                 </p>
 
                 <hr />

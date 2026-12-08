@@ -13,7 +13,7 @@ export default function PrivacyPage() {
         <article className="min-h-[100dvh] pt-32 pb-20 px-4">
             <div className="container mx-auto max-w-3xl prose dark:prose-invert prose-sm md:prose-base text-foreground">
                 <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-2 text-foreground">Privacy Policy</h1>
-                <p className="text-muted-foreground text-sm mb-8">Last updated: October {year}</p>
+                <p className="text-muted-foreground text-sm mb-8">Last updated: December {year}</p>
 
                 <h2>1. Who We Are</h2>
                 <p>
@@ -24,12 +24,12 @@ export default function PrivacyPage() {
 
                 <h2>2. Information We Display</h2>
                 <p>
-                    This website publicly displays the following information about students and faculty members of the AI &amp; DS
-                    department:
+                    This website publicly displays the following information about institutional leadership, faculty members,
+                    and students of the AI &amp; DS department:
                 </p>
                 <ul>
-                    <li>Names, roles, and department designations</li>
-                    <li>Profile photographs (uploaded by authorized administrators)</li>
+                    <li>Names, roles, leadership messages, and department designations</li>
+                    <li>Profile photographs (curated institutional assets or uploaded by authorized administrators)</li>
                     <li>Academic achievements, NPTEL certifications, and project summaries</li>
                     <li>Professional social profile links (GitHub, LinkedIn, Instagram) — only when voluntarily provided</li>
                     <li>Contact email addresses of faculty members</li>
@@ -41,14 +41,17 @@ export default function PrivacyPage() {
 
                 <h2>3. Information We Collect</h2>
                 <p>
-                    This website does <strong>not</strong> use tracking cookies, analytics cookies, or advertising networks.
-                    We do not collect any personal data from public visitors.
+                    This website does <strong>not</strong> use advertising networks or cross-site tracking cookies. We do not
+                    collect or sell personal data from public visitors. Functional browser storage (<code>localStorage</code> and{' '}
+                    <code>BroadcastChannel</code>) is used strictly for theme preference and content caching/sync.
                 </p>
                 <p>
-                    We use <strong>Supabase</strong> (a cloud database service) to store and serve all content. Supabase may
-                    log server-side request metadata (IP addresses, timestamps) as part of its standard infrastructure operation.
-                    This data is governed by Supabase&apos;s own{' '}
-                    <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
+                    We also use <strong>Vercel Speed Insights</strong> for anonymous, aggregate performance telemetry (Core Web
+                    Vitals) and <strong>Supabase</strong> (a cloud database and storage service) to store and serve all content.
+                    Supabase and Vercel may log standard server-side request metadata as part of normal infrastructure operation.
+                    This data is governed by Supabase&apos;s{' '}
+                    <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and
+                    Vercel&apos;s <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
                 </p>
 
                 <h2>4. Admin Panel</h2>
@@ -82,7 +85,8 @@ export default function PrivacyPage() {
                 <p>
                     For any privacy-related queries, please contact the Department of AI &amp; DS at ACPCE, Navi Mumbai, or
                     reach us via our{' '}
-                    <a href="https://instagram.com/shaids_acpce/" target="_blank" rel="noopener noreferrer">Instagram page</a>.
+                    <a href="https://instagram.com/shaids_acpce/" target="_blank" rel="noopener noreferrer">Instagram page</a> or{' '}
+                    <a href="https://www.linkedin.com/company/shaids-acpce" target="_blank" rel="noopener noreferrer">LinkedIn page</a>.
                 </p>
 
                 <hr />

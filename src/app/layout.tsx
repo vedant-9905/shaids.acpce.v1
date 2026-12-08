@@ -95,7 +95,10 @@ const jsonLdData = {
   name: "SHAIDS - Department of Artificial Intelligence & Data Science, ACPCE",
   url: SITE_URL,
   logo: `${SITE_URL}/images/shaids-logo.png`,
-  sameAs: ["https://instagram.com/shaids_acpce/"],
+  sameAs: [
+    "https://instagram.com/shaids_acpce/",
+    "https://www.linkedin.com/company/shaids-acpce",
+  ],
   parentOrganization: {
     "@type": "CollegeOrUniversity",
     name: "A. C. Patil College of Engineering",
