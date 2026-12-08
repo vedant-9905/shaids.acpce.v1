@@ -42,19 +42,107 @@ export function generateUUID(): string {
     });
 }
 
+const MAX_IMAGE_DIMENSION = 1600;
+const SKIP_COMPRESS_BYTES = 80 * 1024;
+const WEBP_QUALITY = 0.82;
+const JPEG_QUALITY = 0.84;
+
+function toBlobPromise(
+    canvas: HTMLCanvasElement,
+    mimeType: string,
+    quality: number
+): Promise<Blob | null> {
+    return new Promise((resolve) => {
+        try {
+            canvas.toBlob((blob) => resolve(blob), mimeType, quality);
+        } catch {
+            resolve(null);
+        }
+    });
+}
+
 /**
- * Uploads a file directly to Supabase Storage bucket 'shaids-assets'.
- * If Supabase is not configured, converts file to Base64 data URL for local storage.
+ * Compresses raster images client-side (capping max dimension at 1600px and
+ * re-encoding to WebP with JPEG fallback) so uploaded assets consume minimal
+ * Supabase Storage and egress. Never inflates files larger than the original.
+ */
+export async function compressImageFile(file: File): Promise<File> {
+    if (
+        typeof window === 'undefined' ||
+        typeof document === 'undefined' ||
+        !file.type.startsWith('image/') ||
+        file.type === 'image/svg+xml' ||
+        file.type === 'image/gif' ||
+        file.size <= SKIP_COMPRESS_BYTES
+    ) {
+        return file;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    try {
+        const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = () => reject(new Error('Image decode failed'));
+            el.src = objectUrl;
+        });
+
+        const srcW = img.naturalWidth || img.width;
+        const srcH = img.naturalHeight || img.height;
+        if (!srcW || !srcH) return file;
+
+        const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(srcW, srcH));
+        const targetW = Math.max(1, Math.round(srcW * scale));
+        const targetH = Math.max(1, Math.round(srcH * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return file;
+
+        ctx.drawImage(img, 0, 0, targetW, targetH);
+
+        // Prefer WebP (preserves alpha & smaller size); fallback to JPEG if unsupported
+        let outputType = 'image/webp';
+        let blob = await toBlobPromise(canvas, 'image/webp', WEBP_QUALITY);
+        if (!blob || blob.type !== 'image/webp') {
+            outputType = 'image/jpeg';
+            blob = await toBlobPromise(canvas, 'image/jpeg', JPEG_QUALITY);
+        }
+
+        if (!blob || blob.size >= file.size) {
+            return file;
+        }
+
+        const ext = outputType === 'image/webp' ? 'webp' : 'jpg';
+        const baseName = file.name.replace(/\.[^/.]+$/, '');
+        return new File([blob], `${baseName}.${ext}`, {
+            type: outputType,
+            lastModified: Date.now(),
+        });
+    } catch {
+        return file;
+    } finally {
+        URL.revokeObjectURL(objectUrl);
+    }
+}
+
+/**
+ * Compresses image files client-side, then uploads directly to Supabase Storage
+ * bucket 'shaids-assets'. If Supabase is not configured, converts to Base64 URL.
  */
 export async function uploadMediaFile(file: File, bucket = 'shaids-assets'): Promise<string> {
+    const fileToUpload = await compressImageFile(file);
+
     if (isSupabaseConfigured && supabase) {
-        const fileExt = file.name.split('.').pop()?.toLowerCase() || 'png';
+        const fileExt = fileToUpload.name.split('.').pop()?.toLowerCase() || 'webp';
         const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
         const filePath = `uploads/${fileName}`;
 
-        const { error: uploadError } = await supabase.storage.from(bucket).upload(filePath, file, {
+        const { error: uploadError } = await supabase.storage.from(bucket).upload(filePath, fileToUpload, {
             cacheControl: '3600',
-            contentType: file.type || undefined,
+            contentType: fileToUpload.type || undefined,
             upsert: false,
         });
 
@@ -74,7 +162,7 @@ export async function uploadMediaFile(file: File, bucket = 'shaids-assets'): Pro
             const reader = new FileReader();
             reader.onload = () => resolve(reader.result as string);
             reader.onerror = (err) => reject(err);
-            reader.readAsDataURL(file);
+            reader.readAsDataURL(fileToUpload);
         });
     }
 }

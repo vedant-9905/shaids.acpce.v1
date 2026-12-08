@@ -24,6 +24,7 @@ export function AdminModal({
     children,
 }: AdminModalProps) {
     const dialogRef = useRef<HTMLDivElement>(null);
+    const pressedBackdropRef = useRef(false);
     useDialogBehavior(isOpen, onClose, dialogRef);
 
     if (!isOpen) return null;
@@ -33,8 +34,12 @@ export function AdminModal({
             role="dialog"
             aria-modal="true"
             aria-label={title}
+            onMouseDown={(e) => {
+                pressedBackdropRef.current = e.target === e.currentTarget;
+            }}
             onClick={(e) => {
-                if (e.target === e.currentTarget) onClose();
+                if (pressedBackdropRef.current && e.target === e.currentTarget) onClose();
+                pressedBackdropRef.current = false;
             }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
         >

@@ -1,19 +1,29 @@
 'use client';
 
-import { useEffect, RefObject } from 'react';
+import { useEffect, useRef, RefObject } from 'react';
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+const EDITABLE_INPUT_SELECTOR =
+  'input:not([disabled]):not([type="hidden"]):not([readonly]), textarea:not([disabled]):not([readonly]), select:not([disabled])';
+
 /**
  * Provides Escape-to-close, body scroll locking, initial focus, and Tab focus
- * trapping for accessible dialog modals.
+ * trapping for accessible dialog modals without resetting focus when `onClose`
+ * gets a fresh inline reference across re-renders.
  */
 export function useDialogBehavior(
   isOpen: boolean,
   onClose: () => void,
   containerRef: RefObject<HTMLElement | null>
 ) {
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -21,12 +31,18 @@ export function useDialogBehavior(
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    // Focus the first focusable control inside the dialog after mount.
+    // Focus the first editable control (or close/fallback control) once when opened.
     const focusTimer = requestAnimationFrame(() => {
       const container = containerRef.current;
       if (!container) return;
+      if (container.contains(document.activeElement) && document.activeElement !== container) {
+        return;
+      }
+      const preferredInput = container.querySelector<HTMLElement>(EDITABLE_INPUT_SELECTOR);
       const focusables = container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
-      if (focusables.length > 0) {
+      if (preferredInput) {
+        preferredInput.focus();
+      } else if (focusables.length > 0) {
         focusables[0].focus();
       } else {
         container.focus();
@@ -36,7 +52,7 @@ export function useDialogBehavior(
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -66,6 +82,6 @@ export function useDialogBehavior(
       document.body.style.overflow = prevOverflow;
       previouslyFocused?.focus?.();
     };
-  }, [isOpen, onClose, containerRef]);
+  }, [isOpen, containerRef]);
 }
 

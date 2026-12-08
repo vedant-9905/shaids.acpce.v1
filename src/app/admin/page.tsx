@@ -2196,7 +2196,7 @@ function AdminDashboardContent() {
 
                         <div>
                             <label htmlFor="staff-dept" className="font-bold text-zinc-300 block mb-1">Department Name</label>
-                            <input id="staff-dept" type="text" value={staffModal.department || 'Artificial Intelligence & Data Science'} onChange={(e) => setStaffModal({ ...staffModal, department: e.target.value })} className="w-full px-4 py-2 rounded-xl bg-white/5 border border-white/10" />
+                            <input id="staff-dept" type="text" value={staffModal.department ?? 'Artificial Intelligence & Data Science'} onChange={(e) => setStaffModal({ ...staffModal, department: e.target.value })} className="w-full px-4 py-2 rounded-xl bg-white/5 border border-white/10" />
                         </div>
 
                         <div>
@@ -2491,7 +2491,7 @@ function AdminDashboardContent() {
                         <div className="grid grid-cols-2 gap-3">
                             <div>
                                 <label htmlFor="top-rank" className="font-bold text-zinc-300 block mb-1">Rank Title *</label>
-                                <input id="top-rank" type="text" placeholder="Rank 1 / Rank 2 / Rank 3" value={topperModal.rank || 'Rank 1'} onChange={(e) => setTopperModal({ ...topperModal, rank: e.target.value })} className="w-full px-4 py-2 rounded-xl bg-white/5 border border-white/10" />
+                                <input id="top-rank" type="text" placeholder="Rank 1 / Rank 2 / Rank 3" value={topperModal.rank ?? 'Rank 1'} onChange={(e) => setTopperModal({ ...topperModal, rank: e.target.value })} className="w-full px-4 py-2 rounded-xl bg-white/5 border border-white/10" />
                             </div>
                             <div>
                                 <label htmlFor="top-sgpa" className="font-bold text-zinc-300 block mb-1">SGPA Score *</label>
