@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Instagram } from 'lucide-react';
+import { Instagram, Linkedin } from 'lucide-react';
 
 export function Footer() {
     return (
@@ -10,7 +10,7 @@ export function Footer() {
                         SHAIDS <span className="text-primary text-3xl leading-none" aria-hidden="true">.</span>
                     </Link>
                     <p className="text-sm text-zinc-700 dark:text-zinc-300 text-center md:text-left">
-                        Student&apos;s Hub for AI &amp; DS at ACPCE.<br />
+                        Student&apos;s Hub of AI &amp; DS at ACPCE.<br />
                         Innovating the Future.
                     </p>
                     <Link
@@ -32,6 +32,16 @@ export function Footer() {
                         >
                             <Instagram size={20} aria-hidden="true" />
                             <span className="hidden sm:inline text-sm font-medium">Instagram</span>
+                        </Link>
+                        <Link
+                            href="https://www.linkedin.com/company/shaids-acpce"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="SHAIDS on LinkedIn"
+                            className="text-zinc-600 dark:text-zinc-400 hover:text-primary transition-colors flex items-center gap-2 min-w-[44px] min-h-[44px] justify-center px-2"
+                        >
+                            <Linkedin size={20} aria-hidden="true" />
+                            <span className="hidden sm:inline text-sm font-medium">LinkedIn</span>
                         </Link>
                     </div>
                 </nav>
