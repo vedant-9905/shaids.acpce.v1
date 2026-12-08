@@ -104,7 +104,7 @@ export function AboutOverviewClient() {
                             />
                             <Image
                                 src="/images/shaids-logo.png"
-                                alt="SHAIDS — Student's Hub for Artificial Intelligence & Data Science Logo"
+                                alt="SHAIDS — Student's Hub of Artificial Intelligence & Data Science Logo"
                                 fill
                                 sizes="(max-width: 640px) 176px, (max-width: 1024px) 208px, 256px"
                                 className="object-contain relative z-10 drop-shadow-[0_0_28px_rgba(139,92,246,0.22)] dark:drop-shadow-[0_0_32px_rgba(255,255,255,0.16)]"

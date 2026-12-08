@@ -88,7 +88,7 @@ export function Navbar() {
                         <div className="hidden sm:flex flex-col gap-0.5 min-w-0">
                             <span className="text-xl font-bold tracking-tighter text-gradient leading-none">SHAIDS</span>
                             <span className="text-[10px] font-medium text-muted-foreground tracking-wide leading-none">
-                                Student&apos;s Hub for AI &amp; DS
+                                Student&apos;s Hub of AI &amp; DS
                             </span>
                         </div>
                     </Link>
