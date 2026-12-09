@@ -31,11 +31,11 @@ export default function TermsPage() {
                 <h2>3. Intellectual Property</h2>
                 <p>
                     All content on this website — including but not limited to text, design, code, graphics, logos, images,
-                    and data — is the intellectual property of Vedant Mahamunkar and/or the Department of AI &amp; DS, ACPCE,
+                    and data — is the intellectual property of Vedant Mahamunkar, Jay Nagavkar, and/or the Department of AI &amp; DS, ACPCE,
                     unless otherwise stated.
                 </p>
                 <p>
-                    &copy; {year} Vedant Mahamunkar. All rights reserved. Developed for SHAIDS, Dept. of AI &amp; DS, ACPCE.
+                    &copy; {year} Vedant Mahamunkar &amp; Jay Nagavkar. All rights reserved. Developed for SHAIDS, Dept. of AI &amp; DS, ACPCE.
                 </p>
                 <p>
                     You may not reproduce, distribute, modify, or republish any content from this website without prior written
@@ -79,7 +79,7 @@ export default function TermsPage() {
 
                 <h2>8. Disclaimer of Liability</h2>
                 <p>
-                    This website is provided on an &quot;as is&quot; basis. The department and the developer shall not be
+                    This website is provided on an &quot;as is&quot; basis. The department and the developers shall not be
                     liable for any damages arising from the use of or inability to use this website, including any
                     inaccuracies in content or temporary unavailability of services.
                 </p>
@@ -107,7 +107,7 @@ export default function TermsPage() {
 
                 <hr />
                 <p className="text-xs text-muted-foreground">
-                    &copy; {year} Vedant Mahamunkar. Developed for SHAIDS, Department of AI &amp; DS, ACPCE, Navi Mumbai.
+                    &copy; {year} Vedant Mahamunkar &amp; Jay Nagavkar. Developed for SHAIDS, Department of AI &amp; DS, ACPCE, Navi Mumbai.
                 </p>
             </div>
         </article>

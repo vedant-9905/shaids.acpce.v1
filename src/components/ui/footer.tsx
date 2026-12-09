@@ -48,7 +48,7 @@ export function Footer() {
 
                 <div className="flex flex-col items-center md:items-end gap-2">
                     <p className="text-xs text-zinc-600 dark:text-zinc-400" suppressHydrationWarning>
-                        &copy; {new Date().getFullYear()} Vedant Mahamunkar. All rights reserved.
+                        &copy; {new Date().getFullYear()} Vedant Mahamunkar &amp; Jay Nagavkar. All rights reserved.
                     </p>
                     <p className="text-xs text-zinc-600 dark:text-zinc-400">
                         Developed for SHAIDS &mdash; Dept. of AI &amp; DS, ACPCE.

@@ -34,7 +34,7 @@ SHAIDS is a full-stack, real-time web platform that serves as the official digit
 - **Leadership Messages** – Institutional & departmental perspectives from the Principal, Head of Department, and SHAIDS student office bearers (President, Vice President, Technical Secretary)
 - **Events & Flagship Fests** – Category-filtered workshops/seminars/visits alongside a sticky right sidebar featuring annual fests **VECTORS 2026** (Technical), **KURUKSHETRA 2026** (Sports), and **RHYTHMS 2026** (Cultural)
 - **Achievements Hub** – Semester-filtered Academic Toppers, Student Domain Excellence Awards, NPTEL Certifications, National Highlights, and Best Capstone Projects
-- **Student Committee & Faculty Directories** – Profiles with drag-and-drop custom ordering, skills/expertise chips, and individual detail routes
+- **Student Committee & Faculty Directories** – Hero-portrait profiles (`aspect-square`), academic year committee selector (`2026-27` onwards with upcoming announcement state), drag-and-drop custom ordering, skills/expertise chips, and enlarged detail profiles (`/team/[id]`, `/staff/[id]`)
 - **Resources** – Curated roadmaps, lab manuals, notes, question papers, and learning tools
 - **Admin CMS Panel** – Protected dashboard with Supabase Auth, client-side WebP/JPEG image compression, canvas cropping, drag-to-reorder, batch photo uploads, and automatic storage cleanup
 
@@ -102,7 +102,7 @@ shaids-website-v1.0/
 │   │   ├── theme-provider.tsx    # next-themes provider wrapper
 │   │   └── ui/                   # Navbar, Footer, AboutBannerHeading, AboutNavigationTabs,
 │   │                             # Button, DetailLoadingState, FestGalleryMarquee,
-│   │                             # ImageCropperModal, ImageLightbox, ShareModal
+│   │                             # FramedImage, ImageCropperModal, ImageLightbox, ShareModal
 │   ├── context/
 │   │   └── content-context.tsx   # ContentProvider (state, 12-table sync, CRUD, cache)
 │   └── lib/
@@ -175,14 +175,14 @@ shaids-website-v1.0/
 | `/events/fests/rhythms` | Static | RHYTHMS 2026 sub-events, winners & gallery marquee |
 | `/resources` | Static | Curated study materials, notes, manuals & direct external/download links |
 | `/resources/[id]` | Dynamic | Individual resource overview, tags & quick share/access |
-| `/team` | Static | Student committee directory with social links |
-| `/team/[id]` | Dynamic | Team member profile (also `/team/individual/[id]`) |
-| `/staff` | Static | Faculty & staff directory with automatic HoD/Principal fallback assets |
-| `/staff/[id]` | Dynamic | Faculty profile with bio, qualification, expertise & email |
+| `/team` | Static | Student committee directory with `2026-27`+ year dropdown & upcoming placeholder |
+| `/team/[id]` | Dynamic | Enlarged student committee profile (`max-w-6xl`, batch + Class of year; also `/team/individual/[id]`) |
+| `/staff` | Static | Faculty & staff directory with large hero portraits & HoD/Principal fallback assets |
+| `/staff/[id]` | Dynamic | Enlarged faculty profile (`max-w-6xl`) with bio, qualification, expertise & email |
 | `/privacy` | Static | Website Privacy Policy |
 | `/terms` | Static | Website Terms of Use |
-| `/admin` | Protected | Admin CMS dashboard (Supabase Auth + 3m inactivity timeout) |
-| `/admin/login` | Static | Admin sign-in screen (with local demo fallback when DB unconfigured) |
+| `/admin` | Protected | Admin CMS dashboard (Supabase `getUser()` Auth + 3m inactivity timeout) |
+| `/admin/login` | Static | Admin sign-in screen (with dev-only local fallback when DB unconfigured) |
 | `/robots.txt`, `/sitemap.xml` | Metadata | Generated crawler rules & sitemap |
 
 ---
@@ -194,7 +194,7 @@ shaids-website-v1.0/
 | Table | Purpose | Key Columns |
 |---|---|---|
 | `events` | Workshops, seminars, hackathons, visits | `title`, `date`, `end_date`, `location`, `type`, `category`, `brochure_url`, `registration_url`, `gallery_images[]` |
-| `team` | Student committee members | `name`, `role`, `category`, `graduation_year`, `skills[]`, `achievements[]`, social links |
+| `team` | Student committee members | `name`, `role`, `academic_year`, `graduation_year`, `skills[]`, `achievements[]`, social links |
 | `staff` | Faculty directory | `name`, `designation`, `department`, `qualification`, `expertise[]`, `email` |
 | `resources` | Study materials & links | `title`, `category`, `link`, `tags[]`, `author` |
 | `projects` | Capstone project showcase | `title`, `abstract`, `team[]`, `tech_stack[]`, `advisor`, `github`, `demo`, `gallery[]` |
@@ -245,8 +245,9 @@ Accessible at `/admin` (authenticated via Supabase Auth in `AdminShell` with a 3
 | `About` | `home/about.tsx` | Three department pillar cards & `/about/overview` CTA |
 | `FeatureShowcase` | `home/feature-showcase.tsx` | Four alternating showcase sections backed by `home_config` |
 | `EventCard` | `events/event-card.tsx` | Event summary card with sanitized registration/detail CTAs |
-| `TeamCard` | `team/team-card.tsx` | Student committee card with sanitized social links |
-| `StaffCard` | `team/staff-card.tsx` | Faculty directory card with designation, department & email |
+| `TeamCard` | `team/team-card.tsx` | Full-width `aspect-square` hero portrait card with sanitized socials & `mailto:` |
+| `StaffCard` | `team/staff-card.tsx` | Full-width `aspect-square` hero faculty card with designation, dept & validated email |
+| `FramedImage` | `ui/framed-image.tsx` | Full-image `object-contain` banner frame with solid black backdrop (no side clipping) |
 | `ResourceCard` | `resources/resource-card.tsx` | Resource card with category icons and direct sanitized links |
 | `ImageLightbox` | `ui/image-lightbox.tsx` | Full-screen gallery viewer with keyboard navigation, zoom & thumbnails |
 | `ImageCropperModal` | `ui/image-cropper-modal.tsx` | Rectangular box cropper (`Free`, `1:1`, `4:3`, `16:9`, `3:4`) outputting WebP/JPEG files |
@@ -284,12 +285,14 @@ Accessible at `/admin` (authenticated via Supabase Auth in `AdminShell` with a 3
 
 ---
 
-## SEO & Accessibility
+## SEO, Security & Accessibility
 
-- **JSON-LD Schema (`EducationalOrganization`)** with ACPCE parent institution and official Instagram + LinkedIn `sameAs` links
-- **Per-Route Canonical, OpenGraph & Twitter Metadata** via `buildPageMetadata` (and `noindex` on `/admin` & 404)
-- **Dynamic `robots.txt` & `sitemap.xml`** covering all static public routes
-- **Keyboard & Dialog Accessibility:** Skip-to-content link (`#main-content`), single `<h1>` per route (`AboutBannerHeading`), Escape/Tab focus trapping (`useDialogBehavior`), `aria-current` navigation indicators, and `prefers-reduced-motion` support
+- **HTTP Security Headers (`next.config.ts`):** `Content-Security-Policy` (no production `unsafe-eval`, scoped to `'self'`, Supabase, Unsplash & Vercel Insights), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and `Strict-Transport-Security`.
+- **Upload & URL Sanitization:** Strict raster-only uploads (`JPG`, `PNG`, `WebP`, `GIF` <= `10 MB`; SVGs rejected via `validateUploadImageFile`), `sanitizeSafeUrl` + `buildSafeMailto` link checks, server-verified `supabase.auth.getUser()`, and `<`-escaped JSON-LD.
+- **JSON-LD Schema (`EducationalOrganization`)** with ACPCE parent institution and official Instagram + LinkedIn `sameAs` links.
+- **Per-Route Canonical, OpenGraph & Twitter Metadata** (`public/og-image.jpg` `1024×455` via `buildPageMetadata`, `noindex` on `/admin` & 404).
+- **Dynamic `robots.txt` & `sitemap.xml`** covering all static public routes.
+- **Keyboard & Dialog Accessibility:** Skip-to-content link (`#main-content`), single `<h1>` per route (`AboutBannerHeading`), Escape/Tab focus trapping (`useDialogBehavior`), `aria-current` navigation indicators, and `prefers-reduced-motion` support.
 
 ---
 
@@ -305,13 +308,13 @@ Accessible at `/admin` (authenticated via Supabase Auth in `AdminShell` with a 3
 | **v1.5** | `main` | Oct 2026 | Framer Motion 14 interactive hover physics, sitemap sync |
 | **v1.6** | `main` | Oct 2026 | Network polling reduction, `ContentContext` memoization, per-route SEO metadata |
 | **v1.7** | `main` | Nov 2026 | Next.js `16.4.6` security upgrade, Vercel Speed Insights, `AdminShell` auth guard |
-| **v1.8** | `main` | Dec 2026 | Official Principal & HoD portraits/messages + Technical Secretary message; verified PEOs, PSOs & added PO 1–11; sticky right-sidebar Flagship Fests on `/events`; simplified `/about/achievements` header & section order; LinkedIn link in footer & JSON-LD; `"Student Hub of AI & Data Science"` branding consistency; client-side WebP/JPEG upload compression; fixed Admin modal focus-stealing & cold-load detail page guards; hardened Supabase table & storage RLS policies |
+| **v1.8** | `main` | Dec 2026 | Official Principal & HoD portraits/messages + Technical Secretary message; verified PEOs, PSOs & added PO 1–11; sticky Flagship Fests sidebar on `/events`; simplified `/about/achievements`; rectangular box cropper (`Free`, `1:1`, `4:3`, `16:9`, `3:4`) + full-image `FramedImage` banner framing; large `aspect-square` `/team` & `/staff` hero portraits + `max-w-6xl` detail views; `2026-27`+ committee year dropdown & upcoming state; SHAIDS `2026-27` OG image; HTTP CSP/HSTS/XFO security headers, raster `10 MB` upload guard, `getUser()` auth & hardened Supabase RLS |
 
 ---
 
 ## License & Usage Notice
 
-© 2026 Vedant Mahamunkar. All rights reserved.  
+© 2026 Vedant Mahamunkar & Jay Nagavkar. All rights reserved.  
 Developed for **SHAIDS — Department of Artificial Intelligence & Data Science, A. C. Patil College of Engineering (ACPCE), Navi Mumbai**.
 
 This repository serves strictly as a **production showcase and architectural reference**. Unauthorized reproduction, redistribution, cloning for deployment, or commercial replication of this codebase is not permitted.

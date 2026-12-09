@@ -55,7 +55,11 @@ export const metadata: Metadata = {
     "Student Research",
     "Machine Learning",
   ],
-  authors: [{ name: "Vedant Mahamunkar" }, { name: "Department of AI & DS, ACPCE" }],
+  authors: [
+    { name: "Vedant Mahamunkar" },
+    { name: "Jay Nagavkar" },
+    { name: "Department of AI & DS, ACPCE" },
+  ],
   manifest: "/manifest.json",
   openGraph: {
     title: "SHAIDS | Student Hub of AI & Data Science - ACPCE",

@@ -3,7 +3,7 @@
 **Effective Date:** December 2026  
 **Project:** SHAIDS – Student Hub of AI & Data Science  
 **Institution:** Department of Artificial Intelligence & Data Science, A. C. Patil College of Engineering (ACPCE), Navi Mumbai  
-**Maintainer / Author:** Vedant Mahamunkar
+**Maintainers / Copyright Holders:** Vedant Mahamunkar & Jay Nagavkar
 
 ---
 
@@ -18,7 +18,7 @@ This Privacy Policy explains how information is handled on the **SHAIDS** web pl
 Public pages on the SHAIDS platform display departmental information curated by authorized administrators, including:
 
 - Institutional and departmental leadership profiles and messages (Principal, Head of Department, and SHAIDS Student Office Bearers)
-- Student committee member names, roles, graduation years, skills, and public portfolio/social links
+- Student committee member names, roles, academic committee years (from `2026-27` onwards), graduation years, skills, and public portfolio/social links
 - Faculty names, designations, qualifications, research domains, and institutional contact email addresses
 - Departmental events, fest results, student capstone projects, NPTEL certifications, academic toppers, domain awards, and event photo galleries
 
@@ -31,8 +31,8 @@ All displayed profiles and media are published for academic and departmental sho
 - **Public Visitors:** We do not require account registration, sell visitor data, or run advertising networks or cross-site tracking cookies.
 - **Functional Browser Storage:** The platform uses browser `localStorage` and `BroadcastChannel` strictly for theme preference (`dark`/`light`/`system`), instant local content caching, and cross-tab live updates.
 - **Performance Telemetry:** The live portal uses **Vercel Speed Insights** for aggregate, anonymous Core Web Vitals performance metrics (hosted on **Vercel**).
-- **Backend Infrastructure (`Supabase`):** Departmental content, admin authentication, and compressed media uploads (`shaids-assets` storage bucket) are hosted on **Supabase**. Standard infrastructure request metadata is governed by Supabase's Privacy Policy (`https://supabase.com/privacy`).
-- **Admin Sessions:** Administrative authentication at `/admin` uses Supabase Auth. Session indicators are kept in browser `sessionStorage` and automatically expire when the tab closes or after **3 minutes of inactivity**.
+- **Backend Infrastructure (`Supabase`):** Departmental content, admin authentication, and compressed raster media uploads (JPG, PNG, WebP, GIF stored in `shaids-assets`) are hosted on **Supabase**. Standard infrastructure request metadata is governed by Supabase's Privacy Policy (`https://supabase.com/privacy`).
+- **Admin Sessions:** Administrative authentication at `/admin` is verified server-side via Supabase Auth (`getUser()`). Session indicators are kept in browser `sessionStorage` and automatically expire when the tab closes or after **3 minutes of inactivity**.
 
 ---
 

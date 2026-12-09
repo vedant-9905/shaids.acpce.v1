@@ -29,6 +29,7 @@ export default function PrivacyPage() {
                 </p>
                 <ul>
                     <li>Names, roles, leadership messages, and department designations</li>
+                    <li>Academic batch years (from 2026-27 onwards), graduation years, skills, and achievements</li>
                     <li>Profile photographs (curated institutional assets or uploaded by authorized administrators)</li>
                     <li>Academic achievements, NPTEL certifications, and project summaries</li>
                     <li>Professional social profile links (GitHub, LinkedIn, Instagram) — only when voluntarily provided</li>
@@ -57,9 +58,9 @@ export default function PrivacyPage() {
                 <h2>4. Admin Panel</h2>
                 <p>
                     Access to the administrative dashboard at <code>/admin</code> is restricted to authorized personnel of
-                    the SHAIDS department. Authentication is handled via Supabase Auth. Admin session data is stored in
-                    browser <code>sessionStorage</code> only and is cleared when the browser tab is closed or after 3 minutes
-                    of inactivity.
+                    the SHAIDS department. Authentication is verified against Supabase Auth (<code>getUser()</code>) with
+                    browser <code>sessionStorage</code> cleared automatically when the tab closes or after 3 minutes
+                    of inactivity. Raster media uploads (JPG, PNG, WebP, GIF) are compressed client-side prior to storage.
                 </p>
 
                 <h2>5. Third-Party Services</h2>
@@ -91,7 +92,7 @@ export default function PrivacyPage() {
 
                 <hr />
                 <p className="text-xs text-muted-foreground">
-                    &copy; {year} Vedant Mahamunkar. Developed for SHAIDS, Department of AI &amp; DS, ACPCE, Navi Mumbai.
+                    &copy; {year} Vedant Mahamunkar &amp; Jay Nagavkar. Developed for SHAIDS, Department of AI &amp; DS, ACPCE, Navi Mumbai.
                 </p>
             </div>
         </article>
