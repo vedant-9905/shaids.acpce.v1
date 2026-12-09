@@ -3,7 +3,7 @@
 **Effective Date:** December 2026  
 **Project:** SHAIDS – Student Hub of AI & Data Science  
 **Institution:** Department of Artificial Intelligence & Data Science, A. C. Patil College of Engineering (ACPCE), Navi Mumbai  
-**Maintainers / Copyright Holders:** Vedant Mahamunkar & Jay Nagavkar
+**Authors & Copyright Holders:** Vedant Mahamunkar & Jay Nagavkar
 
 ---
 
