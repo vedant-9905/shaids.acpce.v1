@@ -47,22 +47,22 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             let isUserAuthenticated = false;
 
             if (isSupabaseConfigured && supabase) {
-                // Always verify real Supabase session when configured (never trust sessionStorage alone).
+                // Always verify live user session against Supabase Auth server (never trust sessionStorage alone).
                 try {
-                    const sessionPromise = supabase.auth.getSession().catch(() => ({ data: { session: null } }));
-                    const timeoutPromise = new Promise<{ data: { session: null } }>((resolve) =>
-                        setTimeout(() => resolve({ data: { session: null } }), 3000)
+                    const userPromise = supabase.auth.getUser().catch(() => ({ data: { user: null }, error: null }));
+                    const timeoutPromise = new Promise<{ data: { user: null }; error: null }>((resolve) =>
+                        setTimeout(() => resolve({ data: { user: null }, error: null }), 5000)
                     );
-                    const res = await Promise.race([sessionPromise, timeoutPromise]);
-                    if (res?.data?.session?.user) {
+                    const res = await Promise.race([userPromise, timeoutPromise]);
+                    if (res?.data?.user && !res.error) {
                         isUserAuthenticated = true;
                     } else {
                         sessionStorage.removeItem('shaids_admin_session');
                     }
                 } catch (err) {
-                    console.warn('Supabase auth session check failed:', err);
+                    console.warn('Supabase auth user verification failed:', err);
                 }
-            } else {
+            } else if (process.env.NODE_ENV !== 'production') {
                 // Local dev demo mode fallback when Supabase env vars are absent
                 const localSession = sessionStorage.getItem('shaids_admin_session');
                 if (localSession) {

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useContent } from '@/context/content-context';
 import { DetailLoadingState } from '@/components/ui/detail-loading-state';
-import { sanitizeSafeUrl } from '@/lib/utils';
+import { sanitizeSafeUrl, buildSafeMailto } from '@/lib/utils';
 
 export function TeamDetailClient({ params }: { params: Promise<{ id: string }> }) {
     const { id } = use(params);
@@ -39,7 +39,8 @@ export function TeamDetailClient({ params }: { params: Promise<{ id: string }> }
     const safeGithub = sanitizeSafeUrl(member.github);
     const safeLinkedin = sanitizeSafeUrl(member.linkedin);
     const safeInstagram = sanitizeSafeUrl(member.instagram);
-    const hasContacts = Boolean(safeGithub || safeLinkedin || safeInstagram || member.email);
+    const safeMailto = buildSafeMailto(member.email);
+    const hasContacts = Boolean(safeGithub || safeLinkedin || safeInstagram || safeMailto);
     const skills = member.skills || [];
     const achievements = member.achievements || [];
 
@@ -124,11 +125,11 @@ export function TeamDetailClient({ params }: { params: Promise<{ id: string }> }
                                         <Instagram size={18} aria-hidden="true" />
                                     </motion.a>
                                 )}
-                                {member.email && (
+                                {safeMailto && (
                                     <motion.a
                                         whileHover={{ scale: 1.15, y: -2 }}
                                         whileTap={{ scale: 0.95 }}
-                                        href={`mailto:${member.email}`}
+                                        href={safeMailto}
                                         aria-label={`Email ${member.name}`}
                                         className="p-2 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-sky-400/10 text-muted-foreground hover:text-sky-600 dark:hover:text-sky-400 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                                     >

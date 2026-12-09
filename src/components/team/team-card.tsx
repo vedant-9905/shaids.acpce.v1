@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import { Github, Linkedin, Instagram, Mail, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { sanitizeSafeUrl } from '@/lib/utils';
+import { sanitizeSafeUrl, buildSafeMailto } from '@/lib/utils';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -22,7 +22,8 @@ export function TeamCard({ id, name, role, image, github, linkedin, instagram, e
     const safeGithub = sanitizeSafeUrl(github);
     const safeLinkedin = sanitizeSafeUrl(linkedin);
     const safeInstagram = sanitizeSafeUrl(instagram);
-    const hasContacts = Boolean(safeGithub || safeLinkedin || safeInstagram || email);
+    const safeMailto = buildSafeMailto(email);
+    const hasContacts = Boolean(safeGithub || safeLinkedin || safeInstagram || safeMailto);
 
     return (
         <motion.div
@@ -73,8 +74,8 @@ export function TeamCard({ id, name, role, image, github, linkedin, instagram, e
                             <Instagram size={18} aria-hidden="true" />
                         </a>
                     )}
-                    {email && (
-                        <a href={`mailto:${email}`} aria-label={`Email ${name}`} className="text-muted-foreground hover:text-sky-500 dark:hover:text-sky-400 transition-colors p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl">
+                    {safeMailto && (
+                        <a href={safeMailto} aria-label={`Email ${name}`} className="text-muted-foreground hover:text-sky-500 dark:hover:text-sky-400 transition-colors p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl">
                             <Mail size={18} aria-hidden="true" />
                         </a>
                     )}

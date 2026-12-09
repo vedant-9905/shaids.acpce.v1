@@ -25,6 +25,19 @@ export function sanitizeSafeUrl(url?: string | null): string | undefined {
   return undefined;
 }
 
+const SAFE_EMAIL_REGEX = /^[^\s@<>?&#/\\]+@[^\s@<>?&#/\\]+\.[^\s@<>?&#/\\]+$/;
+
+/**
+ * Validates a plain email address and builds a safe `mailto:` href,
+ * stripping unexpected query parameters or control characters.
+ */
+export function buildSafeMailto(email?: string | null): string | undefined {
+  if (!email) return undefined;
+  const trimmed = email.trim();
+  if (!trimmed || !SAFE_EMAIL_REGEX.test(trimmed)) return undefined;
+  return `mailto:${trimmed}`;
+}
+
 /**
  * Formats ISO date strings (e.g. "2026-03-15") into human-readable dates,
  * leaving non-ISO freeform strings (e.g. "2026", "Date TBA") intact.

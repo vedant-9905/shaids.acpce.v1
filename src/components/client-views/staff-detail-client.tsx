@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useContent } from '@/context/content-context';
 import { DetailLoadingState } from '@/components/ui/detail-loading-state';
+import { buildSafeMailto } from '@/lib/utils';
 
 export function StaffDetailClient({ params }: { params: Promise<{ id: string }> }) {
     const { id } = use(params);
@@ -36,6 +37,7 @@ export function StaffDetailClient({ params }: { params: Promise<{ id: string }> 
     }
 
     const expertise = member.expertise || [];
+    const safeMailto = buildSafeMailto(member.email);
 
     return (
         <div className="relative min-h-[100dvh] overflow-x-clip">
@@ -77,12 +79,12 @@ export function StaffDetailClient({ params }: { params: Promise<{ id: string }> 
                             <p className="text-sky-600 dark:text-sky-400 font-semibold text-xs uppercase tracking-wider mt-1">{member.designation}</p>
                         </div>
 
-                        {member.email && (
+                        {safeMailto && (
                             <div className="flex justify-center items-center gap-3 pt-4 border-t border-black/10 dark:border-white/10">
                                 <motion.a
                                     whileHover={{ scale: 1.15, y: -2 }}
                                     whileTap={{ scale: 0.95 }}
-                                    href={`mailto:${member.email}`}
+                                    href={safeMailto}
                                     aria-label={`Email ${member.name}`}
                                     className="p-2.5 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-sky-400/10 text-muted-foreground hover:text-sky-600 dark:hover:text-sky-400 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                                     title="Send Email"

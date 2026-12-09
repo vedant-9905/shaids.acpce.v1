@@ -15,8 +15,8 @@ export default function AdminLoginPage() {
     const [loading, setLoading] = useState(false);
 
     const performLocalAuth = (normalizedEmail: string) => {
-        if (isSupabaseConfigured) {
-            toast.error('Authentication service is temporarily unavailable. Please try again shortly.');
+        if (isSupabaseConfigured || process.env.NODE_ENV === 'production') {
+            toast.error('Authentication service is unavailable. Please configure Supabase Auth or try again shortly.');
             return;
         }
         if (password.length >= 4) {

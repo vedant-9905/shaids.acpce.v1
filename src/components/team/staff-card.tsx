@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { Mail, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { buildSafeMailto } from '@/lib/utils';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -16,6 +17,7 @@ interface StaffMemberProps {
 }
 
 export function StaffCard({ id, name, designation, image, email, department }: StaffMemberProps) {
+    const safeMailto = buildSafeMailto(email);
     return (
         <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -49,10 +51,10 @@ export function StaffCard({ id, name, designation, image, email, department }: S
                 </Link>
             </Button>
 
-            {email && (
+            {safeMailto && (
                 <div className="flex gap-4 opacity-80 group-hover:opacity-100 transition-opacity duration-300">
                     <a
-                        href={`mailto:${email}`}
+                        href={safeMailto}
                         aria-label={`Email ${name}`}
                         className="text-muted-foreground hover:text-sky-500 dark:hover:text-sky-400 transition-colors p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl"
                     >

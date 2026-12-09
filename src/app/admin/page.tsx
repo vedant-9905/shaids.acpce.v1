@@ -6,7 +6,7 @@ import {
     ProjectItem, NptelItem, HighlightItem, FestSubEvent, isEventCompleted, HomeConfig,
     TopperItem, DomainAwardItem
 } from '@/context/content-context';
-import { uploadMediaFile, generateUUID } from '@/lib/supabase';
+import { uploadMediaFile, generateUUID, validateUploadImageFile } from '@/lib/supabase';
 import { sanitizeSafeUrl } from '@/lib/utils';
 import { AdminModal } from '@/components/admin/admin-modal';
 import { AdminShell } from '@/components/admin/admin-shell';
@@ -126,7 +126,12 @@ function AdminDashboardContent() {
     };
 
     const triggerImageCrop = (file: File, aspectRatio: number, onSuccess: (url: string) => void) => {
-        setCropperState({ file, aspectRatio, onSuccess });
+        try {
+            validateUploadImageFile(file);
+            setCropperState({ file, aspectRatio, onSuccess });
+        } catch (err: unknown) {
+            toast.error((err as Error).message || 'Unsupported image file');
+        }
     };
 
     // Helper to validate optional URLs (rejects unsafe javascript:/data: schemes for external links)
@@ -742,7 +747,7 @@ function AdminDashboardContent() {
                                             <label className="cursor-pointer shrink-0">
                                                 <input
                                                     type="file"
-                                                    accept="image/*"
+                                                    accept="image/jpeg,image/png,image/webp,image/gif"
                                                     className="hidden"
                                                     onChange={(e) => {
                                                         const file = e.target.files?.[0];
@@ -781,7 +786,7 @@ function AdminDashboardContent() {
                                             <label className="cursor-pointer shrink-0">
                                                 <input
                                                     type="file"
-                                                    accept="image/*"
+                                                    accept="image/jpeg,image/png,image/webp,image/gif"
                                                     className="hidden"
                                                     onChange={(e) => {
                                                         const file = e.target.files?.[0];
@@ -820,7 +825,7 @@ function AdminDashboardContent() {
                                             <label className="cursor-pointer shrink-0">
                                                 <input
                                                     type="file"
-                                                    accept="image/*"
+                                                    accept="image/jpeg,image/png,image/webp,image/gif"
                                                     className="hidden"
                                                     onChange={(e) => {
                                                         const file = e.target.files?.[0];
@@ -859,7 +864,7 @@ function AdminDashboardContent() {
                                             <label className="cursor-pointer shrink-0">
                                                 <input
                                                     type="file"
-                                                    accept="image/*"
+                                                    accept="image/jpeg,image/png,image/webp,image/gif"
                                                     className="hidden"
                                                     onChange={(e) => {
                                                         const file = e.target.files?.[0];
@@ -1084,7 +1089,7 @@ function AdminDashboardContent() {
                                         <input
                                             type="file"
                                             multiple
-                                            accept="image/*"
+                                            accept="image/jpeg,image/png,image/webp,image/gif"
                                             className="hidden"
                                             disabled={saving || uploading}
                                             onChange={(e) => {
@@ -1700,7 +1705,7 @@ function AdminDashboardContent() {
                                 <label className="cursor-pointer shrink-0">
                                     <input
                                         type="file"
-                                        accept="image/*"
+                                        accept="image/jpeg,image/png,image/webp,image/gif"
                                         className="hidden"
                                         onChange={(e) => {
                                             const file = e.target.files?.[0];
@@ -1762,7 +1767,7 @@ function AdminDashboardContent() {
                                     <input
                                         type="file"
                                         multiple
-                                        accept="image/*"
+                                        accept="image/jpeg,image/png,image/webp,image/gif"
                                         className="hidden"
                                         onChange={(e) => {
                                             const files = e.target.files ? Array.from(e.target.files) : [];
@@ -1838,7 +1843,7 @@ function AdminDashboardContent() {
                                 <label className="cursor-pointer shrink-0">
                                     <input
                                         type="file"
-                                        accept="image/*"
+                                        accept="image/jpeg,image/png,image/webp,image/gif"
                                         className="hidden"
                                         onChange={(e) => {
                                             const file = e.target.files?.[0];
@@ -1891,7 +1896,7 @@ function AdminDashboardContent() {
                                     <input
                                         type="file"
                                         multiple
-                                        accept="image/*"
+                                        accept="image/jpeg,image/png,image/webp,image/gif"
                                         className="hidden"
                                         onChange={(e) => {
                                             const files = e.target.files ? Array.from(e.target.files) : [];
@@ -1957,7 +1962,7 @@ function AdminDashboardContent() {
                                 <label className="cursor-pointer shrink-0">
                                     <input
                                         type="file"
-                                        accept="image/*"
+                                        accept="image/jpeg,image/png,image/webp,image/gif"
                                         className="hidden"
                                         onChange={(e) => {
                                             const file = e.target.files?.[0];
@@ -2027,7 +2032,7 @@ function AdminDashboardContent() {
                                     <input
                                         type="file"
                                         multiple
-                                        accept="image/*"
+                                        accept="image/jpeg,image/png,image/webp,image/gif"
                                         className="hidden"
                                         onChange={(e) => {
                                             const files = e.target.files ? Array.from(e.target.files) : [];
@@ -2102,7 +2107,7 @@ function AdminDashboardContent() {
                                 <label className="cursor-pointer shrink-0">
                                     <input
                                         type="file"
-                                        accept="image/*"
+                                        accept="image/jpeg,image/png,image/webp,image/gif"
                                         className="hidden"
                                         onChange={(e) => {
                                             const file = e.target.files?.[0];
@@ -2206,7 +2211,7 @@ function AdminDashboardContent() {
                                 <label className="cursor-pointer shrink-0">
                                     <input
                                         type="file"
-                                        accept="image/*"
+                                        accept="image/jpeg,image/png,image/webp,image/gif"
                                         className="hidden"
                                         onChange={(e) => {
                                             const file = e.target.files?.[0];
@@ -2387,7 +2392,7 @@ function AdminDashboardContent() {
                                 <label className="cursor-pointer shrink-0">
                                     <input
                                         type="file"
-                                        accept="image/*"
+                                        accept="image/jpeg,image/png,image/webp,image/gif"
                                         className="hidden"
                                         onChange={(e) => {
                                             const file = e.target.files?.[0];
@@ -2410,7 +2415,7 @@ function AdminDashboardContent() {
                             <label className="cursor-pointer block border-2 border-dashed border-white/20 hover:border-primary/50 p-3 rounded-xl text-center bg-white/5 transition-colors mb-2">
                                 <input
                                     type="file"
-                                    accept="image/*"
+                                    accept="image/jpeg,image/png,image/webp,image/gif"
                                     multiple
                                     className="hidden"
                                     onChange={(e) => {

@@ -44,8 +44,31 @@ export function generateUUID(): string {
 
 const MAX_IMAGE_DIMENSION = 1600;
 const SKIP_COMPRESS_BYTES = 80 * 1024;
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB pre-compression safety cap
 const WEBP_QUALITY = 0.82;
 const JPEG_QUALITY = 0.84;
+
+const ALLOWED_IMAGE_MIME_TO_EXT: Record<string, string> = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/gif': 'gif',
+};
+
+/**
+ * Validates raster image uploads before compression or Storage persistence.
+ * Rejects SVG/script-capable MIME types and files exceeding 10 MB.
+ */
+export function validateUploadImageFile(file: File): string {
+    const ext = ALLOWED_IMAGE_MIME_TO_EXT[file.type];
+    if (!ext) {
+        throw new Error('Only JPG, PNG, WebP, or GIF image files are allowed.');
+    }
+    if (!file.size || file.size > MAX_UPLOAD_BYTES) {
+        throw new Error('Image file must be under 10 MB.');
+    }
+    return ext;
+}
 
 function toBlobPromise(
     canvas: HTMLCanvasElement,
@@ -133,11 +156,12 @@ export async function compressImageFile(file: File): Promise<File> {
  * bucket 'shaids-assets'. If Supabase is not configured, converts to Base64 URL.
  */
 export async function uploadMediaFile(file: File, bucket = 'shaids-assets'): Promise<string> {
+    validateUploadImageFile(file);
     const fileToUpload = await compressImageFile(file);
+    const safeExt = validateUploadImageFile(fileToUpload);
 
     if (isSupabaseConfigured && supabase) {
-        const fileExt = fileToUpload.name.split('.').pop()?.toLowerCase() || 'webp';
-        const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
+        const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 9)}.${safeExt}`;
         const filePath = `uploads/${fileName}`;
 
         const { error: uploadError } = await supabase.storage.from(bucket).upload(filePath, fileToUpload, {
