@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { FramedImage } from '@/components/ui/framed-image';
 
 interface FestGalleryMarqueeProps {
     images: string[];
@@ -32,12 +32,11 @@ export function FestGalleryMarquee({ images, onImageClick }: FestGalleryMarqueeP
                             aria-label={`Open fest gallery photo ${originalIndex + 1} in lightbox`}
                             className="w-64 sm:w-80 h-44 sm:h-52 rounded-2xl overflow-hidden border border-black/10 dark:border-white/10 relative shrink-0 transition-transform duration-300 hover:scale-105 hover:border-primary/50 shadow-2xl group/item cursor-pointer"
                         >
-                            <Image
-                                fill
+                            <FramedImage
                                 src={src}
                                 alt={`Fest gallery photo ${originalIndex + 1}`}
                                 sizes="(max-width: 640px) 256px, 320px"
-                                className="w-full h-full object-cover group-hover/item:brightness-110 transition-all duration-300"
+                                className="group-hover/item:brightness-110 transition-all duration-300"
                             />
                         </button>
                     );

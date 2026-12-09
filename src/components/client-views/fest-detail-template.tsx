@@ -9,6 +9,7 @@ import { ArrowLeft, Trophy, Calendar, MapPin, Users, Crown, UserCheck, X } from 
 import { Button } from '@/components/ui/button';
 import { useContent, FestSubEvent } from '@/context/content-context';
 import { FestGalleryMarquee } from '@/components/ui/fest-gallery-marquee';
+import { FramedImage } from '@/components/ui/framed-image';
 import { useDialogBehavior } from '@/lib/use-dialog';
 
 const ImageLightbox = dynamic(
@@ -175,7 +176,7 @@ export function FestDetailTemplate({ config }: { config: FestDetailConfig }) {
                                         className="block w-full aspect-[16/9] rounded-2xl overflow-hidden border border-black/10 dark:border-white/10 relative cursor-pointer group/img bg-black/20"
                                     >
                                         {evt.image ? (
-                                            <Image fill src={evt.image} alt={evt.title} sizes="(max-width: 768px) 100vw, 33vw" className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500" />
+                                            <FramedImage src={evt.image} alt={evt.title} sizes="(max-width: 768px) 100vw, 33vw" className="group-hover/img:scale-[1.02] transition-transform duration-500" />
                                         ) : (
                                             <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">No Banner</div>
                                         )}

@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { FramedImage } from '@/components/ui/framed-image';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -113,14 +113,13 @@ export function FeatureShowcase() {
                                 <div className="relative aspect-video w-full overflow-hidden rounded-[2.5rem] border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/80 backdrop-blur-2xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] transition-all duration-500 group-hover:-translate-y-2 hover:border-black/20 dark:hover:border-white/30">
                                     <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-black/10 dark:via-white/20 to-transparent z-10 pointer-events-none" aria-hidden="true" />
 
-                                    <Image
-                                        fill
+                                    <FramedImage
                                         src={feature.image}
                                         alt={feature.title}
                                         sizes="(max-width: 1024px) 100vw, 50vw"
                                         quality={80}
                                         loading="lazy"
-                                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                                        className="group-hover:scale-[1.02] transition-transform duration-700"
                                     />
 
                                     {/* Decorative shine effect */}

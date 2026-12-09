@@ -10,6 +10,7 @@ import dynamic from 'next/dynamic';
 import { useContent } from '@/context/content-context';
 import { DetailLoadingState } from '@/components/ui/detail-loading-state';
 import { formatDisplayDate, sanitizeSafeUrl } from '@/lib/utils';
+import { FramedImage } from '@/components/ui/framed-image';
 
 const ShareModal = dynamic(
     () => import('@/components/ui/share-modal').then(mod => mod.ShareModal),
@@ -73,7 +74,7 @@ export function EventsDetailClient({ params }: { params: Promise<{ id: string }>
                     <div className="rounded-[2.5rem] overflow-hidden border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/90 shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] relative aspect-[16/9] group">
                         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent z-10 pointer-events-none" aria-hidden="true" />
                         {event.image_url ? (
-                            <Image fill priority src={event.image_url} alt={event.title} sizes="(max-width: 1024px) 100vw, 66vw" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                            <FramedImage priority src={event.image_url} alt={event.title} sizes="(max-width: 1024px) 100vw, 66vw" className="group-hover:scale-[1.02] transition-transform duration-700" />
                         ) : (
                             <>
                                 <div className="absolute inset-0 bg-gradient-to-br from-primary/30 to-secondary/30" />
@@ -160,7 +161,7 @@ export function EventsDetailClient({ params }: { params: Promise<{ id: string }>
                             </h2>
                             <div className="rounded-[2.5rem] border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/90 p-4 shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] space-y-4">
                                 <div className="aspect-[16/9] w-full rounded-2xl overflow-hidden relative border border-black/10 dark:border-white/10">
-                                    <Image fill src={galleryImages[safeGalleryIndex]} alt={`${event.title} snapshot ${safeGalleryIndex + 1}`} sizes="(max-width: 1024px) 100vw, 66vw" className="w-full h-full object-cover transition-all duration-500" />
+                                    <FramedImage src={galleryImages[safeGalleryIndex]} alt={`${event.title} snapshot ${safeGalleryIndex + 1}`} sizes="(max-width: 1024px) 100vw, 66vw" className="transition-all duration-500" />
                                 </div>
                                 <div className="flex gap-2 overflow-x-auto pb-2 custom-scrollbar">
                                     {galleryImages.map((img, idx) => (

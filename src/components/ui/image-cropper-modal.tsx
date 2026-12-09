@@ -63,20 +63,17 @@ function clamp(val: number, min: number, max: number): number {
  * When `ratio` is provided, fits the largest centered box matching that ratio (at ~90% span).
  */
 function computeInitialCrop(imgW: number, imgH: number, ratio: number | null): CropRect {
-    if (!imgW || !imgH) {
-        return { x: 0.05, y: 0.05, width: 0.9, height: 0.9 };
-    }
-    if (!ratio) {
-        return { x: 0.05, y: 0.05, width: 0.9, height: 0.9 };
+    if (!imgW || !imgH || !ratio) {
+        return { x: 0, y: 0, width: 1, height: 1 };
     }
     const imgRatio = imgW / imgH;
     let fracW: number;
     let fracH: number;
     if (imgRatio > ratio) {
-        fracH = 0.9;
+        fracH = 1;
         fracW = (fracH * imgH * ratio) / imgW;
     } else {
-        fracW = 0.9;
+        fracW = 1;
         fracH = (fracW * imgW) / (ratio * imgH);
     }
     fracW = clamp(fracW, 0.1, 1);
@@ -197,7 +194,7 @@ export function ImageCropperModal({
                 const h = img.naturalHeight || img.height;
                 activeObjectUrl = originalUrl;
                 setPreviewInfo({ url: originalUrl, naturalWidth: w, naturalHeight: h });
-                setCrop(computeInitialCrop(w, h, lockedRatioRef.current ?? aspectRatio ?? null));
+                setCrop(computeInitialCrop(w, h, lockedRatioRef.current));
                 return;
             }
 
@@ -222,7 +219,7 @@ export function ImageCropperModal({
                     computeInitialCrop(
                         rotatedCanvas.width,
                         rotatedCanvas.height,
-                        lockedRatioRef.current ?? aspectRatio ?? null
+                        lockedRatioRef.current
                     )
                 );
             } else {
@@ -286,7 +283,7 @@ export function ImageCropperModal({
     const handleResetCrop = useCallback(() => {
         if (!previewInfo) return;
         setLockedRatio(null);
-        setCrop({ x: 0.04, y: 0.04, width: 0.92, height: 0.92 });
+        setCrop({ x: 0, y: 0, width: 1, height: 1 });
     }, [previewInfo]);
 
     const handleDragStart = (handle: DragHandle, e: React.PointerEvent<HTMLElement>) => {
@@ -591,19 +588,36 @@ export function ImageCropperModal({
                     {previewInfo && stageW > 0 && stageH > 0 ? (
                         <div
                             ref={stageRef}
-                            className="relative overflow-hidden touch-none select-none shadow-xl shrink-0"
+                            className="relative overflow-visible touch-none select-none shadow-xl shrink-0"
                             style={{
                                 width: `${stageW}px`,
                                 height: `${stageH}px`,
                             }}
                         >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                                src={previewInfo.url}
-                                alt="Upload preview for rectangular cropping"
-                                draggable={false}
-                                className="block w-full h-full object-contain pointer-events-none select-none"
-                            />
+                            {/* Clipped Image Layer */}
+                            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                    src={previewInfo.url}
+                                    alt="Upload preview for rectangular cropping"
+                                    draggable={false}
+                                    className="block w-full h-full object-contain pointer-events-none select-none"
+                                />
+                            </div>
+
+                            {/* Clipped Dim Mask Outside Crop Box */}
+                            <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+                                <div
+                                    style={{
+                                        left: `${crop.x * 100}%`,
+                                        top: `${crop.y * 100}%`,
+                                        width: `${crop.width * 100}%`,
+                                        height: `${crop.height * 100}%`,
+                                        boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.62)',
+                                    }}
+                                    className="absolute"
+                                />
+                            </div>
 
                             {/* Interactive Selection Rectangle */}
                             <div
@@ -616,9 +630,8 @@ export function ImageCropperModal({
                                     top: `${crop.y * 100}%`,
                                     width: `${crop.width * 100}%`,
                                     height: `${crop.height * 100}%`,
-                                    boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.62)',
                                 }}
-                                className="absolute border-2 border-white cursor-move touch-none"
+                                className="absolute border-2 border-white cursor-move touch-none z-10"
                             >
                                 {/* Rule-of-thirds gridlines */}
                                 <div className="absolute inset-0 pointer-events-none" aria-hidden="true">

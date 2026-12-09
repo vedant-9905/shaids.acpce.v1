@@ -6,7 +6,7 @@ import { Calendar, MapPin, ArrowRight, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn, sanitizeSafeUrl } from '@/lib/utils';
 import Link from 'next/link';
-import Image from 'next/image';
+import { FramedImage } from '@/components/ui/framed-image';
 
 interface EventProps {
     id: string;
@@ -43,7 +43,7 @@ export function EventCard({
             <div className="h-48 bg-muted relative overflow-hidden group">
                 <Link href={`/events/${id}`} className="absolute inset-0 z-20" aria-label={`View details for ${title}`} />
                 {image_url ? (
-                    <Image src={image_url} alt={title} fill sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" quality={75} className="object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <FramedImage src={image_url} alt={title} sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" quality={75} className="group-hover:scale-[1.02] transition-transform duration-500" />
                 ) : (
                     <>
                         <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-secondary/20 group-hover:scale-105 transition-transform duration-500" />
