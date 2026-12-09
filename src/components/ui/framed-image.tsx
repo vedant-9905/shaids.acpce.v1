@@ -14,9 +14,8 @@ interface FramedImageProps {
 }
 
 /**
- * Renders an entire uploaded banner/poster without edge cropping (`object-contain`),
- * backed by a blurred ambient layer of the same cached image so non-16:9 aspect ratios
- * never show harsh letterbox bars or clipped titles.
+ * Renders the complete uploaded banner/poster without edge cropping (`object-contain`),
+ * filling any remaining aspect-ratio space cleanly with solid black.
  */
 export function FramedImage({
     src,
@@ -29,19 +28,9 @@ export function FramedImage({
 }: FramedImageProps) {
     return (
         <>
-            <Image
-                fill
-                src={src}
-                alt=""
-                aria-hidden="true"
-                sizes={sizes}
-                quality={quality}
-                loading={priority ? undefined : loading}
-                className="object-cover scale-125 blur-2xl opacity-90 pointer-events-none select-none"
-            />
             <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-black/15 dark:bg-black/25 pointer-events-none"
+                className="absolute inset-0 bg-black pointer-events-none"
             />
             <Image
                 fill
