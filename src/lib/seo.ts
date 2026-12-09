@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 export const SITE_URL = 'https://shaids-acpce.org';
 export const DEFAULT_OG_IMAGE = {
     url: `${SITE_URL}/og-image.jpg`,
-    width: 1200,
-    height: 630,
+    width: 1024,
+    height: 455,
     alt: 'SHAIDS — Student Hub of AI & Data Science at ACPCE',
 };
 
