@@ -13,6 +13,8 @@ export default function AdminLoginPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
+    const [failedAttempts, setFailedAttempts] = useState(0);
+    const [lockedUntil, setLockedUntil] = useState<number>(0);
 
     const performLocalAuth = (normalizedEmail: string) => {
         if (isSupabaseConfigured || process.env.NODE_ENV === 'production') {
@@ -28,9 +30,27 @@ export default function AdminLoginPage() {
         }
     };
 
+    const registerFailedAttempt = () => {
+        const nextCount = failedAttempts + 1;
+        setFailedAttempts(nextCount);
+        if (nextCount >= 5) {
+            const penaltyMs = Math.min(120_000, 15_000 * 2 ** (nextCount - 5));
+            setLockedUntil(Date.now() + penaltyMs);
+            toast.error(`Too many failed attempts. Please wait ${Math.ceil(penaltyMs / 1000)}s before retrying.`);
+        } else {
+            toast.error('Invalid email or password.');
+        }
+    };
+
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
         if (loading) return;
+
+        const remainingMs = lockedUntil - Date.now();
+        if (remainingMs > 0) {
+            toast.error(`Too many attempts. Try again in ${Math.ceil(remainingMs / 1000)}s.`);
+            return;
+        }
 
         const normalizedEmail = email.trim();
         if (!normalizedEmail || !password) {
@@ -53,6 +73,8 @@ export default function AdminLoginPage() {
                     });
 
                     if (!error && data.session) {
+                        setFailedAttempts(0);
+                        setLockedUntil(0);
                         sessionStorage.setItem('shaids_admin_session', JSON.stringify({ email: normalizedEmail, authenticated: true, role: 'admin' }));
                         toast.success('Successfully logged in as Admin!');
                         router.push('/admin');
@@ -63,7 +85,7 @@ export default function AdminLoginPage() {
                         console.warn('Supabase authentication unreachable.');
                         performLocalAuth(normalizedEmail);
                     } else {
-                        toast.error(error?.message || 'Authentication failed');
+                        registerFailedAttempt();
                     }
                 } catch (err: unknown) {
                     console.warn('Supabase auth network error:', err);
@@ -96,7 +118,7 @@ export default function AdminLoginPage() {
                     </p>
                 </div>
 
-                {!isSupabaseConfigured && (
+                {!isSupabaseConfigured && process.env.NODE_ENV !== 'production' && (
                     <div className="mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs flex items-start gap-3">
                         <Sparkles className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
                         <div>
