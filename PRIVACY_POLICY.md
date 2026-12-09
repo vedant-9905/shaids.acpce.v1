@@ -9,7 +9,7 @@
 
 ## 1. Overview
 
-This Privacy Policy explains how information is handled on the **SHAIDS** web platform (`shaids-acpce.org`). SHAIDS is the official informational and community portal of the Department of Artificial Intelligence & Data Science at A. C. Patil College of Engineering (ACPCE), Navi Mumbai.
+This Privacy Policy explains how information is handled on the **SHAIDS** web platform (`shaids-acpce-v1.vercel.app`). SHAIDS is the official informational and community portal of the Department of Artificial Intelligence & Data Science at A. C. Patil College of Engineering (ACPCE), Navi Mumbai.
 
 ---
 

@@ -17,7 +17,7 @@ export default function TermsPage() {
 
                 <h2>1. Acceptance</h2>
                 <p>
-                    By accessing and using the SHAIDS website (<strong>shaids-acpce.org</strong>), you agree to be bound
+                    By accessing and using the SHAIDS website (<strong>shaids-acpce-v1.vercel.app</strong>), you agree to be bound
                     by these Terms of Use. If you do not agree to these terms, please do not use this website.
                 </p>
 

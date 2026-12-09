@@ -9,7 +9,7 @@
 
 ## 1. Acceptance of Terms
 
-By accessing the SHAIDS web platform (`shaids-acpce.org`) or viewing this repository, you agree to comply with and be bound by these Terms of Use. If you do not agree with these terms, please discontinue use of the platform and repository.
+By accessing the SHAIDS web platform (`shaids-acpce-v1.vercel.app`) or viewing this repository, you agree to comply with and be bound by these Terms of Use. If you do not agree with these terms, please discontinue use of the platform and repository.
 
 ---
 

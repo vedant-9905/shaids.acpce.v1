@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
-export const SITE_URL = 'https://shaids-acpce.org';
+export const SITE_URL =
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, '') || 'https://shaids-acpce-v1.vercel.app';
 export const DEFAULT_OG_IMAGE = {
     url: `${SITE_URL}/og-image.jpg`,
     width: 1024,
