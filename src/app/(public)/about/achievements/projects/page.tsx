@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { BestProjectsClient } from '@/components/client-views/best-projects-client';
 import { buildPageMetadata } from '@/lib/seo';
+import { fetchPublicProjects } from '@/lib/supabase-server';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = buildPageMetadata({
     title: 'Best Capstone Projects & Innovations',
@@ -9,6 +12,7 @@ export const metadata: Metadata = buildPageMetadata({
     path: '/about/achievements/projects',
 });
 
-export default function BestProjectsPage() {
-    return <BestProjectsClient />;
+export default async function BestProjectsPage() {
+    const initialProjects = await fetchPublicProjects();
+    return <BestProjectsClient initialProjects={initialProjects} />;
 }

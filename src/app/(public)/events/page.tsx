@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { EventsClient } from '@/components/client-views/events-client';
 import { buildPageMetadata } from '@/lib/seo';
+import { fetchPublicEvents } from '@/lib/supabase-server';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = buildPageMetadata({
     title: 'Events & Workshops',
@@ -9,6 +12,7 @@ export const metadata: Metadata = buildPageMetadata({
     path: '/events',
 });
 
-export default function EventsPage() {
-    return <EventsClient />;
+export default async function EventsPage() {
+    const initialEvents = await fetchPublicEvents();
+    return <EventsClient initialEvents={initialEvents} />;
 }

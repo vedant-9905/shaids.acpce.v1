@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { StaffClient } from '@/components/client-views/staff-client';
 import { buildPageMetadata } from '@/lib/seo';
+import { fetchPublicStaff } from '@/lib/supabase-server';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = buildPageMetadata({
     title: 'Faculty & Staff Directory',
@@ -9,6 +12,7 @@ export const metadata: Metadata = buildPageMetadata({
     path: '/staff',
 });
 
-export default function StaffPage() {
-    return <StaffClient />;
+export default async function StaffPage() {
+    const initialStaff = await fetchPublicStaff();
+    return <StaffClient initialStaff={initialStaff} />;
 }

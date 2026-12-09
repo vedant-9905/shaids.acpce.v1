@@ -1,17 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { useContent } from '@/context/content-context';
+import { useContent, TeamMember } from '@/context/content-context';
+import { resolveEffectiveItems } from '@/lib/content-types';
 import { TeamCard } from '@/components/team/team-card';
 import { Users, Calendar, ChevronDown, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { buildCommitteeYears } from '@/lib/utils';
 import { useCurrentAcademicYear } from '@/lib/use-academic-year';
 
-export function TeamClient() {
-    const { team } = useContent();
-    const allTeam = team || [];
+export function TeamClient({ initialTeam }: { initialTeam?: TeamMember[] | null }) {
+    const { team, synced } = useContent();
+    const allTeam = resolveEffectiveItems(team, synced, initialTeam);
 
     const currentAcademicYear = useCurrentAcademicYear();
     const availableYears = buildCommitteeYears(
@@ -38,40 +38,20 @@ export function TeamClient() {
             <div className="absolute top-12 left-1/2 -translate-x-1/2 w-[700px] h-[380px] bg-sky-500/10 rounded-full blur-[140px] pointer-events-none -z-10" aria-hidden="true" />
 
             <div className="text-center mb-14 px-4 space-y-4">
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.5 }}
-                    className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-400 text-xs font-black uppercase tracking-widest border border-sky-500/20 mb-2"
-                >
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-400 text-xs font-black uppercase tracking-widest border border-sky-500/20 mb-2">
                     <Users size={14} aria-hidden="true" /> Student Leadership
-                </motion.div>
+                </div>
 
-                <motion.h1
-                    initial={{ opacity: 0, y: 25 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
-                    className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] text-foreground"
-                >
+                <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] text-foreground">
                     Meet the minds behind <span className="text-gradient">SHAIDS</span>
-                </motion.h1>
+                </h1>
 
-                <motion.p
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
-                    className="text-muted-foreground max-w-xl mx-auto text-sm md:text-base leading-relaxed"
-                >
+                <p className="text-muted-foreground max-w-xl mx-auto text-sm md:text-base leading-relaxed">
                     Working together to build a thriving ecosystem for the next generation of AI &amp; Data Science innovators.
-                </motion.p>
+                </p>
 
                 {/* Committee Batch / Year Selector */}
-                <motion.div
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.25, ease: "easeOut" }}
-                    className="flex flex-wrap items-center justify-center gap-3 pt-2"
-                >
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                     <label
                         htmlFor="team-batch-year"
                         className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5"
@@ -98,20 +78,13 @@ export function TeamClient() {
                             aria-hidden="true"
                         />
                     </div>
-                </motion.div>
+                </div>
             </div>
 
             {filteredTeam.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                    {filteredTeam.map((member, idx) => (
-                        <motion.div
-                            key={member.id}
-                            initial={{ opacity: 0, y: 30 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, amount: 'some' }}
-                            transition={{ duration: 0.5, delay: idx * 0.06, ease: "easeOut" }}
-                            className="min-w-0 h-full"
-                        >
+                    {filteredTeam.map((member) => (
+                        <div key={member.id} className="min-w-0 h-full">
                             <TeamCard
                                 id={member.id}
                                 name={member.name}
@@ -122,16 +95,11 @@ export function TeamClient() {
                                 instagram={member.instagram}
                                 email={member.email}
                             />
-                        </motion.div>
+                        </div>
                     ))}
                 </div>
             ) : allTeam.length > 0 ? (
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.98 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.45 }}
-                    className="p-14 md:p-20 text-center border border-dashed rounded-[2.5rem] border-sky-500/25 bg-white/75 dark:bg-[#0c0919]/75 backdrop-blur-xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.4)] max-w-2xl mx-auto space-y-4"
-                >
+                <div className="p-14 md:p-20 text-center border border-dashed rounded-[2.5rem] border-sky-500/25 bg-white/75 dark:bg-[#0c0919]/75 backdrop-blur-xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.4)] max-w-2xl mx-auto space-y-4">
                     <div className="w-14 h-14 rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400 mx-auto flex items-center justify-center border border-sky-500/20">
                         <Clock size={26} aria-hidden="true" />
                     </div>
@@ -153,14 +121,9 @@ export function TeamClient() {
                             </Button>
                         </div>
                     )}
-                </motion.div>
+                </div>
             ) : (
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.98 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.5 }}
-                    className="p-16 md:p-20 text-center border border-dashed rounded-[2.5rem] border-sky-500/20 bg-white/70 dark:bg-sky-500/[0.03] backdrop-blur-xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.4)] max-w-2xl mx-auto space-y-3"
-                >
+                <div className="p-16 md:p-20 text-center border border-dashed rounded-[2.5rem] border-sky-500/20 bg-white/70 dark:bg-sky-500/[0.03] backdrop-blur-xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.4)] max-w-2xl mx-auto space-y-3">
                     <div className="w-14 h-14 rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400 mx-auto flex items-center justify-center border border-sky-500/20">
                         <Users size={26} aria-hidden="true" />
                     </div>
@@ -168,7 +131,7 @@ export function TeamClient() {
                     <p className="text-sm text-muted-foreground leading-relaxed mx-auto">
                         The student council profile directory for {activeYear} is currently being synchronized. Stay tuned!
                     </p>
-                </motion.div>
+                </div>
             )}
         </div>
     );

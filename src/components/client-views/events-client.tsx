@@ -3,13 +3,42 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { useContent, isEventCompleted } from '@/context/content-context';
+import { useContent, isEventCompleted, EventItem } from '@/context/content-context';
+import { resolveEffectiveItems } from '@/lib/content-types';
 import { EventCard } from '@/components/events/event-card';
 import { formatDisplayDate } from '@/lib/utils';
-import { Sparkles, Trophy, Music, ArrowRight, Calendar } from 'lucide-react';
+import { Sparkles, Trophy, Music, ArrowRight, Calendar, Cpu, Code2, Mic, Compass } from 'lucide-react';
 
-export function EventsClient() {
-    const { events } = useContent();
+interface EventsClientProps {
+    initialEvents?: EventItem[] | null;
+}
+
+const EVENT_TRACKS = [
+    {
+        title: 'Technical Workshops & AI Labs',
+        desc: 'Hands-on training covering deep learning, LLM application engineering, Python data pipelines, and cloud ML deployment.',
+        icon: Cpu,
+    },
+    {
+        title: 'Hackathons & Coding Sprints',
+        desc: 'Departmental and intercollegiate build marathons challenging student teams to ship applied AI prototypes under deadlines.',
+        icon: Code2,
+    },
+    {
+        title: 'Industry Seminars & Talks',
+        desc: 'Guest sessions led by AI engineers, researchers, and ACPCE alumni sharing career guidance and production case studies.',
+        icon: Mic,
+    },
+    {
+        title: 'Industrial Visits & Expos',
+        desc: 'Curated visits to technology centers and project exhibitions connecting classroom theory with engineering workflows.',
+        icon: Compass,
+    },
+];
+
+export function EventsClient({ initialEvents }: EventsClientProps) {
+    const { events, synced } = useContent();
+    const effectiveEvents = resolveEffectiveItems(events, synced, initialEvents);
     const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
     const categories = [
@@ -19,7 +48,7 @@ export function EventsClient() {
         { id: 'Industrial Visit', label: 'Industrial Visit' },
     ];
 
-    const filteredEvents = (events || []).filter(e => {
+    const filteredEvents = effectiveEvents.filter(e => {
         if (selectedCategory === 'All') return true;
         if (selectedCategory === 'Technical Event') return e.category === 'Technical Event' || e.type === 'Workshop' || e.type === 'Seminar' || e.type === 'Hackathon' || !e.category;
         if (selectedCategory === 'Non-Technical Event') return e.category === 'Non-Technical Event' || e.type === 'Cultural';
@@ -70,40 +99,24 @@ export function EventsClient() {
 
             {/* Header */}
             <div className="mb-12 text-center space-y-4">
-                <motion.h1
-                    initial={{ opacity: 0, y: 25 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, ease: "easeOut" }}
-                    className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] text-foreground"
-                >
+                <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] text-foreground">
                     Community <span className="text-gradient">Events</span>
-                </motion.h1>
-                <motion.p
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
-                    className="text-muted-foreground max-w-2xl mx-auto text-base md:text-lg leading-relaxed"
-                >
-                    Explore upcoming workshops, hackathons, industrial visits, and departmental fests.
-                </motion.p>
+                </h1>
+                <p className="text-muted-foreground max-w-2xl mx-auto text-base md:text-lg leading-relaxed">
+                    Explore upcoming workshops, hackathons, industrial visits, and departmental fests organized by SHAIDS at ACPCE Navi Mumbai.
+                </p>
             </div>
 
             {/* Category Filters Bar */}
-            <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.25 }}
+            <div
                 className="mb-12 flex flex-wrap items-center justify-center gap-2 md:gap-3"
                 role="group"
                 aria-label="Filter events by category"
             >
-                {categories.map((cat, idx) => (
+                {categories.map((cat) => (
                     <motion.button
                         type="button"
                         key={cat.id}
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.3, delay: 0.25 + idx * 0.05 }}
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.97 }}
                         onClick={() => setSelectedCategory(cat.id)}
@@ -117,7 +130,7 @@ export function EventsClient() {
                         {cat.label}
                     </motion.button>
                 ))}
-            </motion.div>
+            </div>
 
             {/* Main Events Column + Sticky Right Flagship Fests Pane */}
             <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px] gap-8 items-start">
@@ -126,30 +139,18 @@ export function EventsClient() {
                     {/* Upcoming / Active Events Section */}
                     {upcomingEvents.length > 0 && (
                         <div className="space-y-6">
-                            <motion.div
-                                initial={{ opacity: 0, x: -20 }}
-                                whileInView={{ opacity: 1, x: 0 }}
-                                viewport={{ once: true, amount: 'some' }}
-                                className="flex items-center gap-3"
-                            >
+                            <div className="flex items-center gap-3">
                                 <Calendar className="text-primary w-5 h-5 shrink-0" aria-hidden="true" />
                                 <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Upcoming &amp; Live Events</h2>
                                 <span className="px-2.5 py-0.5 rounded-full bg-primary/20 text-primary text-xs font-bold border border-primary/30">
                                     {upcomingEvents.length}
                                 </span>
                                 <div className="h-px flex-1 bg-gradient-to-r from-black/10 dark:from-white/10 to-transparent" aria-hidden="true" />
-                            </motion.div>
+                            </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-6">
-                                {upcomingEvents.map((evt, idx) => (
-                                    <motion.div
-                                        key={evt.id}
-                                        initial={{ opacity: 0, y: 30 }}
-                                        whileInView={{ opacity: 1, y: 0 }}
-                                        viewport={{ once: true, amount: 'some' }}
-                                        transition={{ duration: 0.5, delay: idx * 0.08, ease: "easeOut" }}
-                                        className="min-w-0"
-                                    >
+                                {upcomingEvents.map((evt) => (
+                                    <div key={evt.id} className="min-w-0">
                                         <EventCard
                                             id={evt.id}
                                             title={evt.title}
@@ -162,7 +163,7 @@ export function EventsClient() {
                                             type={evt.type}
                                             isPast={false}
                                         />
-                                    </motion.div>
+                                    </div>
                                 ))}
                             </div>
                         </div>
@@ -171,29 +172,17 @@ export function EventsClient() {
                     {/* Past Events Section */}
                     {pastEvents.length > 0 && (
                         <div className="space-y-6">
-                            <motion.div
-                                initial={{ opacity: 0, x: -20 }}
-                                whileInView={{ opacity: 1, x: 0 }}
-                                viewport={{ once: true, amount: 'some' }}
-                                className="flex items-center gap-3"
-                            >
+                            <div className="flex items-center gap-3">
                                 <h2 className="text-xl md:text-2xl font-bold tracking-tight text-muted-foreground">Past Event Highlights</h2>
                                 <span className="px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/5 text-muted-foreground text-xs font-bold border border-black/10 dark:border-white/10">
                                     {pastEvents.length}
                                 </span>
                                 <div className="h-px flex-1 bg-gradient-to-r from-black/10 dark:from-white/10 to-transparent" aria-hidden="true" />
-                            </motion.div>
+                            </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-6">
-                                {pastEvents.map((evt, idx) => (
-                                    <motion.div
-                                        key={evt.id}
-                                        initial={{ opacity: 0, y: 30 }}
-                                        whileInView={{ opacity: 1, y: 0 }}
-                                        viewport={{ once: true, amount: 'some' }}
-                                        transition={{ duration: 0.5, delay: idx * 0.06, ease: "easeOut" }}
-                                        className="min-w-0"
-                                    >
+                                {pastEvents.map((evt) => (
+                                    <div key={evt.id} className="min-w-0">
                                         <EventCard
                                             id={evt.id}
                                             title={evt.title}
@@ -205,50 +194,85 @@ export function EventsClient() {
                                             type={evt.type}
                                             isPast={true}
                                         />
-                                    </motion.div>
+                                    </div>
                                 ))}
                             </div>
                         </div>
                     )}
 
-                    {/* Empty State */}
+                    {/* Departmental Activity Schedule Overview when category/cycle has 0 listed items */}
                     {filteredEvents.length === 0 && (
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ duration: 0.5 }}
-                            className="p-16 text-center border border-dashed rounded-[2.5rem] border-black/10 dark:border-white/10 text-muted-foreground italic bg-black/[0.02] dark:bg-white/[0.02]"
-                        >
-                            No events found in &ldquo;{selectedCategory}&rdquo; at this time.
-                        </motion.div>
+                        <div className="space-y-8">
+                            <div className="p-8 md:p-10 rounded-[2.5rem] border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#0c0919]/85 backdrop-blur-xl shadow-lg space-y-4">
+                                <div className="flex items-center gap-3">
+                                    <Calendar className="text-primary w-5 h-5 shrink-0" aria-hidden="true" />
+                                    <h2 className="text-xl md:text-2xl font-bold text-foreground">
+                                        {selectedCategory === 'All'
+                                            ? '2026–27 Departmental Activity Calendar'
+                                            : `Upcoming ${selectedCategory} Schedule`}
+                                    </h2>
+                                </div>
+                                <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
+                                    {selectedCategory === 'All'
+                                        ? 'SHAIDS coordinates semester-round workshops, AI coding sprints, expert seminars, and industrial exposure visits for Artificial Intelligence & Data Science students at ACPCE. Individual event registrations and brochures are published here ahead of each session.'
+                                        : `Session schedules, venue briefings, and registration forms for ${selectedCategory} are published here ahead of upcoming academic dates. Explore the department activity tracks below or switch back to view all tracks.`}
+                                </p>
+                                <div className="flex flex-wrap items-center gap-3 pt-1">
+                                    {selectedCategory !== 'All' && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setSelectedCategory('All')}
+                                            className="px-4 py-2 min-h-[44px] rounded-full bg-primary text-primary-foreground text-xs font-bold cursor-pointer hover:opacity-90 transition-opacity"
+                                        >
+                                            View All Event Tracks
+                                        </button>
+                                    )}
+                                    <Link
+                                        href="/about/achievements/projects"
+                                        className="px-4 py-2 min-h-[44px] rounded-full border border-black/15 dark:border-white/20 text-xs font-bold text-foreground inline-flex items-center gap-1.5 hover:border-primary/50 transition-colors"
+                                    >
+                                        Explore Student Projects <ArrowRight size={13} aria-hidden="true" />
+                                    </Link>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                {EVENT_TRACKS.map((track) => {
+                                    const TrackIcon = track.icon;
+                                    return (
+                                        <div
+                                            key={track.title}
+                                            className="p-6 rounded-[2rem] border border-black/[0.08] dark:border-white/10 bg-white/75 dark:bg-[#0c0919]/75 backdrop-blur-xl space-y-2.5"
+                                        >
+                                            <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center border border-primary/20">
+                                                <TrackIcon size={18} aria-hidden="true" />
+                                            </div>
+                                            <h3 className="text-base font-bold text-foreground">{track.title}</h3>
+                                            <p className="text-xs text-muted-foreground leading-relaxed">{track.desc}</p>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
                     )}
                 </div>
 
                 {/* Right Sidebar: Sticky Annual Flagship Fests */}
                 <aside aria-label="Annual Flagship Fests" className="min-w-0 space-y-6 lg:sticky lg:top-28">
-                    <motion.div
-                        initial={{ opacity: 0, x: 20 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true, amount: 'some' }}
-                        className="flex items-center gap-3"
-                    >
+                    <div className="flex items-center gap-3">
                         <Sparkles className="text-primary w-5 h-5 shrink-0" aria-hidden="true" />
                         <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">
                             Flagship Fests
                         </h2>
                         <div className="h-px flex-1 bg-gradient-to-r from-black/10 dark:from-white/10 to-transparent" aria-hidden="true" />
-                    </motion.div>
+                    </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-1 gap-4">
-                        {fests.map((fest, idx) => {
+                        {fests.map((fest) => {
                             const Icon = fest.icon;
                             return (
                                 <motion.div
                                     key={fest.title}
-                                    initial={{ opacity: 0, y: 20 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: true, amount: 'some' }}
-                                    transition={{ duration: 0.45, delay: idx * 0.08, ease: "easeOut" }}
                                     whileHover={{ y: -4, transition: { duration: 0.2 } }}
                                     className="min-w-0"
                                 >

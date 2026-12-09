@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { TeamClient } from '@/components/client-views/team-client';
 import { buildPageMetadata } from '@/lib/seo';
+import { fetchPublicTeam } from '@/lib/supabase-server';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = buildPageMetadata({
     title: 'Student Committee',
@@ -9,6 +12,7 @@ export const metadata: Metadata = buildPageMetadata({
     path: '/team',
 });
 
-export default function TeamPage() {
-    return <TeamClient />;
+export default async function TeamPage() {
+    const initialTeam = await fetchPublicTeam();
+    return <TeamClient initialTeam={initialTeam} />;
 }

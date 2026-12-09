@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { NptelClient } from '@/components/client-views/nptel-client';
 import { buildPageMetadata } from '@/lib/seo';
+import { fetchPublicNptel } from '@/lib/supabase-server';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = buildPageMetadata({
     title: 'NPTEL Elite Certifications',
@@ -9,6 +12,7 @@ export const metadata: Metadata = buildPageMetadata({
     path: '/about/achievements/nptel',
 });
 
-export default function NptelAchievementsPage() {
-    return <NptelClient />;
+export default async function NptelAchievementsPage() {
+    const initialNptel = await fetchPublicNptel();
+    return <NptelClient initialNptel={initialNptel} />;
 }

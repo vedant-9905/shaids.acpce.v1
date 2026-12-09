@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Sparkles, ExternalLink, Github, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useContent, ProjectItem } from '@/context/content-context';
+import { resolveEffectiveItems } from '@/lib/content-types';
 import { sanitizeSafeUrl } from '@/lib/utils';
 import { FramedImage } from '@/components/ui/framed-image';
 import { useDialogBehavior } from '@/lib/use-dialog';
@@ -17,9 +18,9 @@ const ImageLightbox = dynamic(
     { ssr: false }
 );
 
-export function BestProjectsClient() {
-    const { projects } = useContent();
-    const filteredProjects = projects || [];
+export function BestProjectsClient({ initialProjects }: { initialProjects?: ProjectItem[] | null }) {
+    const { projects, synced } = useContent();
+    const filteredProjects = resolveEffectiveItems(projects, synced, initialProjects);
 
     const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
     const [lightboxState, setLightboxState] = useState<{ images: string[]; index: number } | null>(null);
@@ -39,56 +40,33 @@ export function BestProjectsClient() {
             {/* Ambient Background Glow */}
             <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-cyan-500/10 rounded-full blur-[140px] pointer-events-none -z-10" aria-hidden="true" />
 
-            <motion.div
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.4 }}
-            >
+            <div>
                 <Link href="/about/achievements" className="inline-flex items-center gap-2 text-xs md:text-sm text-muted-foreground hover:text-cyan-500 transition-colors group font-medium py-1">
                     <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" aria-hidden="true" />
                     Back to Achievements
                 </Link>
-            </motion.div>
+            </div>
 
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                 <div className="space-y-3">
-                    <motion.span
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.5 }}
-                        className="inline-block px-3.5 py-1 rounded-full bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 text-xs font-black border border-cyan-500/30 uppercase tracking-[0.2em]"
-                    >
+                    <span className="inline-block px-3.5 py-1 rounded-full bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 text-xs font-black border border-cyan-500/30 uppercase tracking-[0.2em]">
                         Capstone &amp; Innovation Showcase
-                    </motion.span>
-                    <motion.h1
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.1 }}
-                        className="text-3xl md:text-5xl font-black text-foreground tracking-tight leading-tight"
-                    >
+                    </span>
+                    <h1 className="text-3xl md:text-5xl font-black text-foreground tracking-tight leading-tight">
                         Best Capstone <span className="text-gradient">Projects</span>
-                    </motion.h1>
-                    <motion.p
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.2 }}
-                        className="text-muted-foreground max-w-2xl text-sm"
-                    >
+                    </h1>
+                    <p className="text-muted-foreground max-w-2xl text-sm">
                         Showcasing outstanding final-year capstones, research prototypes, and award-winning student innovations.
-                    </motion.p>
+                    </p>
                 </div>
             </div>
 
             {/* Projects Grid */}
             {filteredProjects.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {filteredProjects.map((proj, idx) => (
+                    {filteredProjects.map((proj) => (
                         <motion.div
                             key={proj.id}
-                            initial={{ opacity: 0, y: 30 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, amount: 'some' }}
-                            transition={{ duration: 0.5, delay: idx * 0.08, ease: "easeOut" }}
                             whileHover={{ y: -6, transition: { type: 'spring', stiffness: 300, damping: 20 } }}
                             className="p-6 rounded-[2.5rem] border border-black/10 dark:border-white/10 bg-white/80 dark:bg-[#07070b]/90 backdrop-blur-xl space-y-4 flex flex-col justify-between shadow-xl dark:shadow-2xl group hover:border-cyan-500/40 hover:shadow-[0_0_35px_rgba(6,182,212,0.2)] transition-colors relative overflow-hidden min-w-0"
                         >

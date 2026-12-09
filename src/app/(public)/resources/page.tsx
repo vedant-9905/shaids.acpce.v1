@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { ResourcesClient } from '@/components/client-views/resources-client';
 import { buildPageMetadata } from '@/lib/seo';
+import { fetchPublicResources } from '@/lib/supabase-server';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = buildPageMetadata({
     title: 'Student Resources & Study Materials',
@@ -9,6 +12,7 @@ export const metadata: Metadata = buildPageMetadata({
     path: '/resources',
 });
 
-export default function ResourcesPage() {
-    return <ResourcesClient />;
+export default async function ResourcesPage() {
+    const initialResources = await fetchPublicResources();
+    return <ResourcesClient initialResources={initialResources} />;
 }

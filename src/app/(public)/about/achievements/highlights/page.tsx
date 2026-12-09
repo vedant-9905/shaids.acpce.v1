@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { HighlightsClient } from '@/components/client-views/highlights-client';
 import { buildPageMetadata } from '@/lib/seo';
+import { fetchPublicHighlights } from '@/lib/supabase-server';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = buildPageMetadata({
     title: 'Department Accolades & Highlights',
@@ -9,6 +12,7 @@ export const metadata: Metadata = buildPageMetadata({
     path: '/about/achievements/highlights',
 });
 
-export default function HighlightsAchievementsPage() {
-    return <HighlightsClient />;
+export default async function HighlightsAchievementsPage() {
+    const initialHighlights = await fetchPublicHighlights();
+    return <HighlightsClient initialHighlights={initialHighlights} />;
 }
