@@ -51,7 +51,7 @@ export function StaffClient() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true, amount: 'some' }}
                             transition={{ duration: 0.5, delay: idx * 0.06, ease: "easeOut" }}
-                            className="min-w-0"
+                            className="min-w-0 h-full"
                         >
                             <StaffCard
                                 id={member.id}
