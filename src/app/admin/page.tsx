@@ -7,7 +7,8 @@ import {
     TopperItem, DomainAwardItem
 } from '@/context/content-context';
 import { uploadMediaFile, generateUUID, validateUploadImageFile } from '@/lib/supabase';
-import { sanitizeSafeUrl, buildCommitteeYears, getCurrentAcademicYear } from '@/lib/utils';
+import { sanitizeSafeUrl, buildCommitteeYears } from '@/lib/utils';
+import { useCurrentAcademicYear } from '@/lib/use-academic-year';
 import { AdminModal } from '@/components/admin/admin-modal';
 import { AdminShell } from '@/components/admin/admin-shell';
 import {
@@ -77,7 +78,11 @@ function AdminDashboardContent() {
     } | null>(null);
 
     // All Lively Student Committee Members & Academic Batches (2026-27 onwards)
-    const teamYears = buildCommitteeYears(team.map((m) => m.academicYear));
+    const currentAcademicYear = useCurrentAcademicYear();
+    const teamYears = buildCommitteeYears(
+        team.map((m) => m.academicYear),
+        currentAcademicYear
+    );
     const currentYearTeam =
         teamYearFilter === 'all'
             ? team
@@ -302,7 +307,7 @@ function AdminDashboardContent() {
             graduation_year: (teamModal?.graduation_year || '2026').trim(),
             skills: rawSkillsArr,
             achievements: rawAchieveArr,
-            academicYear: teamModal?.academicYear || getCurrentAcademicYear()
+            academicYear: teamModal?.academicYear || currentAcademicYear
         };
 
         setSaving(true);
@@ -1404,15 +1409,12 @@ function AdminDashboardContent() {
                                 onChange={(e) => setTeamYearFilter(e.target.value)}
                                 className="rounded-xl px-3 py-2 min-h-[44px] text-xs font-bold border border-black/15 dark:border-white/15 bg-white dark:bg-[#110d20] text-foreground"
                             >
-                                <option value="all" className="bg-white dark:bg-[#110d20] text-foreground">All Years ({team.length})</option>
-                                {teamYears.map((yr) => {
-                                    const yrCount = team.filter((m) => (m.academicYear || '2026-27') === yr).length;
-                                    return (
-                                        <option key={yr} value={yr} className="bg-white dark:bg-[#110d20] text-foreground">
-                                            {yr} ({yrCount})
-                                        </option>
-                                    );
-                                })}
+                                <option value="all" className="bg-white dark:bg-[#110d20] text-foreground">All Years</option>
+                                {teamYears.map((yr) => (
+                                    <option key={yr} value={yr} className="bg-white dark:bg-[#110d20] text-foreground">
+                                        {yr}
+                                    </option>
+                                ))}
                             </select>
                             <Button
                                 variant="neon"
@@ -1420,7 +1422,7 @@ function AdminDashboardContent() {
                                 className="rounded-xl gap-2 font-bold min-h-[44px]"
                                 onClick={() =>
                                     setTeamModal({
-                                        academicYear: teamYearFilter !== 'all' ? teamYearFilter : getCurrentAcademicYear(),
+                                        academicYear: teamYearFilter !== 'all' ? teamYearFilter : currentAcademicYear,
                                         graduation_year: '2027',
                                     })
                                 }
@@ -2165,7 +2167,7 @@ function AdminDashboardContent() {
                                 <label htmlFor="team-academic-year" className="font-bold text-zinc-300 block mb-1">Committee Year *</label>
                                 <select
                                     id="team-academic-year"
-                                    value={teamModal.academicYear || getCurrentAcademicYear()}
+                                    value={teamModal.academicYear || currentAcademicYear}
                                     onChange={(e) => setTeamModal({ ...teamModal, academicYear: e.target.value })}
                                     className="w-full px-3 py-2 rounded-xl bg-[#110d20] text-white border border-white/10"
                                 >

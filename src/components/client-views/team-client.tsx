@@ -6,14 +6,18 @@ import { useContent } from '@/context/content-context';
 import { TeamCard } from '@/components/team/team-card';
 import { Users, Calendar, ChevronDown, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { buildCommitteeYears, getCurrentAcademicYear } from '@/lib/utils';
+import { buildCommitteeYears } from '@/lib/utils';
+import { useCurrentAcademicYear } from '@/lib/use-academic-year';
 
 export function TeamClient() {
     const { team } = useContent();
     const allTeam = team || [];
 
-    const currentAcademicYear = getCurrentAcademicYear();
-    const availableYears = buildCommitteeYears(allTeam.map((m) => m.academicYear));
+    const currentAcademicYear = useCurrentAcademicYear();
+    const availableYears = buildCommitteeYears(
+        allTeam.map((m) => m.academicYear),
+        currentAcademicYear
+    );
     const getMemberYear = (year?: string) => (year || '2026-27').trim();
 
     // Default to current academic year if populated, otherwise latest populated cohort (>= 2026-27).
@@ -82,20 +86,11 @@ export function TeamClient() {
                             onChange={(e) => setSelectedYear(e.target.value)}
                             className="appearance-none cursor-pointer rounded-full pl-4 pr-10 py-2 min-h-[42px] text-xs sm:text-sm font-bold border border-black/15 dark:border-white/20 bg-white dark:bg-[#0c0919] text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors"
                         >
-                            {availableYears.map((yr) => {
-                                const count = allTeam.filter((m) => getMemberYear(m.academicYear) === yr).length;
-                                const tag =
-                                    yr === currentAcademicYear && count > 0
-                                        ? 'Active'
-                                        : count === 0
-                                            ? 'Upcoming'
-                                            : 'Archive';
-                                return (
-                                    <option key={yr} value={yr} className="bg-white dark:bg-[#0c0919] text-foreground">
-                                        {yr} ({tag}{count > 0 ? ` • ${count}` : ''})
-                                    </option>
-                                );
-                            })}
+                            {availableYears.map((yr) => (
+                                <option key={yr} value={yr} className="bg-white dark:bg-[#0c0919] text-foreground">
+                                    {yr}
+                                </option>
+                            ))}
                         </select>
                         <ChevronDown
                             size={15}

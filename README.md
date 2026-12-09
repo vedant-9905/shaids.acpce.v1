@@ -109,8 +109,9 @@ shaids-website-v1.0/
 │       ├── seo.ts                # Canonical URL, OpenGraph, and Twitter metadata builder
 │       ├── supabase.ts           # Supabase client, client image compression, media upload/delete
 │       ├── supabase-schema.sql   # Complete database DDL & hardened RLS policies (321 lines)
+│       ├── use-academic-year.ts  # Hydration-safe automatic June academic-year cycle hook
 │       ├── use-dialog.ts         # Accessible Escape, scroll-lock & Tab focus-trap hook
-│       └── utils.ts              # cn(), sanitizeSafeUrl(), buildSafeMailto(), formatDisplayDate()
+│       └── utils.ts              # cn(), sanitizeSafeUrl(), buildSafeMailto(), academic year helpers
 ├── next.config.ts                # Security headers (CSP/HSTS/XFO), image remote patterns & formats
 └── tsconfig.json
 ```

@@ -56,17 +56,29 @@ export function getCurrentAcademicYear(now = new Date()): string {
 }
 
 /**
+ * Extracts the starting 4-digit year from an academic year string like "2026-27".
+ */
+export function parseAcademicStartYear(value?: string | null): number | null {
+  if (!value) return null;
+  const match = /^(\d{4})-\d{2}$/.exec(value.trim());
+  return match ? parseInt(match[1], 10) : null;
+}
+
+/**
  * Builds an ordered list of committee academic years starting from 2026-27
  * through next academic session, plus any newer years already saved in data.
  */
 export function buildCommitteeYears(
   existingYears: Array<string | undefined | null> = [],
-  now = new Date()
+  reference: string | Date = new Date()
 ): string[] {
-  const currentStart = Math.max(
-    FIRST_COMMITTEE_START_YEAR,
-    now.getMonth() >= 5 ? now.getFullYear() : now.getFullYear() - 1
-  );
+  const refStart =
+    typeof reference === "string"
+      ? parseAcademicStartYear(reference) ?? FIRST_COMMITTEE_START_YEAR
+      : reference.getMonth() >= 5
+        ? reference.getFullYear()
+        : reference.getFullYear() - 1;
+  const currentStart = Math.max(FIRST_COMMITTEE_START_YEAR, refStart);
   const startYears = new Set<number>();
 
   for (let y = FIRST_COMMITTEE_START_YEAR; y <= currentStart + 1; y++) {
@@ -74,13 +86,9 @@ export function buildCommitteeYears(
   }
 
   for (const raw of existingYears) {
-    if (!raw) continue;
-    const match = /^(\d{4})-\d{2}$/.exec(raw.trim());
-    if (match) {
-      const parsed = parseInt(match[1], 10);
-      if (parsed >= FIRST_COMMITTEE_START_YEAR) {
-        startYears.add(parsed);
-      }
+    const parsed = parseAcademicStartYear(raw);
+    if (parsed !== null && parsed >= FIRST_COMMITTEE_START_YEAR) {
+      startYears.add(parsed);
     }
   }
 
