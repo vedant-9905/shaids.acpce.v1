@@ -38,6 +38,57 @@ export function buildSafeMailto(email?: string | null): string | undefined {
   return `mailto:${trimmed}`;
 }
 
+export const FIRST_COMMITTEE_START_YEAR = 2026;
+
+export function formatAcademicYear(startYear: number): string {
+  const nextShort = String((startYear + 1) % 100).padStart(2, "0");
+  return `${startYear}-${nextShort}`;
+}
+
+/**
+ * Returns the active academic session starting from 2026-27 onwards.
+ * Academic sessions roll over in June (month index >= 5).
+ */
+export function getCurrentAcademicYear(now = new Date()): string {
+  const startYear =
+    now.getMonth() >= 5 ? now.getFullYear() : now.getFullYear() - 1;
+  return formatAcademicYear(Math.max(FIRST_COMMITTEE_START_YEAR, startYear));
+}
+
+/**
+ * Builds an ordered list of committee academic years starting from 2026-27
+ * through next academic session, plus any newer years already saved in data.
+ */
+export function buildCommitteeYears(
+  existingYears: Array<string | undefined | null> = [],
+  now = new Date()
+): string[] {
+  const currentStart = Math.max(
+    FIRST_COMMITTEE_START_YEAR,
+    now.getMonth() >= 5 ? now.getFullYear() : now.getFullYear() - 1
+  );
+  const startYears = new Set<number>();
+
+  for (let y = FIRST_COMMITTEE_START_YEAR; y <= currentStart + 1; y++) {
+    startYears.add(y);
+  }
+
+  for (const raw of existingYears) {
+    if (!raw) continue;
+    const match = /^(\d{4})-\d{2}$/.exec(raw.trim());
+    if (match) {
+      const parsed = parseInt(match[1], 10);
+      if (parsed >= FIRST_COMMITTEE_START_YEAR) {
+        startYears.add(parsed);
+      }
+    }
+  }
+
+  return Array.from(startYears)
+    .sort((a, b) => a - b)
+    .map(formatAcademicYear);
+}
+
 /**
  * Formats ISO date strings (e.g. "2026-03-15") into human-readable dates,
  * leaving non-ISO freeform strings (e.g. "2026", "Date TBA") intact.

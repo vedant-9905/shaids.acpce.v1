@@ -4,7 +4,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback, use
 import { supabase, isSupabaseConfigured, isValidUUID, generateUUID, deleteMediaFile } from '@/lib/supabase';
 import { toast } from 'sonner';
 
-export type AcademicYear = '2026-27' | '2025-26';
+export type AcademicYear = string;
 
 export interface EventItem {
     id: string;

@@ -85,9 +85,12 @@ export function TeamDetailClient({ params }: { params: Promise<{ id: string }> }
                         <div className="space-y-1.5">
                             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">{member.name}</h1>
                             <p className="text-sky-600 dark:text-sky-400 font-bold text-xs sm:text-sm uppercase tracking-widest">{member.role}</p>
-                            {member.graduation_year && (
+                            {(member.academicYear || member.graduation_year) && (
                                 <p className="text-xs font-semibold text-muted-foreground pt-1">
-                                    Class of &apos;{member.graduation_year.slice(-2)}
+                                    {[
+                                        member.academicYear ? `${member.academicYear} Committee` : null,
+                                        member.graduation_year ? `Class of '${member.graduation_year.slice(-2)}` : null,
+                                    ].filter(Boolean).join(' • ')}
                                 </p>
                             )}
                         </div>

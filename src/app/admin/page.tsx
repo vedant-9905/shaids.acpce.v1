@@ -7,7 +7,7 @@ import {
     TopperItem, DomainAwardItem
 } from '@/context/content-context';
 import { uploadMediaFile, generateUUID, validateUploadImageFile } from '@/lib/supabase';
-import { sanitizeSafeUrl } from '@/lib/utils';
+import { sanitizeSafeUrl, buildCommitteeYears, getCurrentAcademicYear } from '@/lib/utils';
 import { AdminModal } from '@/components/admin/admin-modal';
 import { AdminShell } from '@/components/admin/admin-shell';
 import {
@@ -37,6 +37,7 @@ function AdminDashboardContent() {
     const [uploading, setUploading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [activeTab, setActiveTab] = useState<'overview' | 'events' | 'fests' | 'achievements' | 'team' | 'staff' | 'resources'>('overview');
+    const [teamYearFilter, setTeamYearFilter] = useState<string>('all');
 
     // Home Config Local Form State
     const [localHomeConfigState, setLocalHomeConfigState] = useState<HomeConfig | null>(null);
@@ -75,8 +76,12 @@ function AdminDashboardContent() {
         onSuccess: (url: string) => void;
     } | null>(null);
 
-    // All Lively Student Committee Members
-    const currentYearTeam = team;
+    // All Lively Student Committee Members & Academic Batches (2026-27 onwards)
+    const teamYears = buildCommitteeYears(team.map((m) => m.academicYear));
+    const currentYearTeam =
+        teamYearFilter === 'all'
+            ? team
+            : team.filter((m) => (m.academicYear || '2026-27') === teamYearFilter);
 
     // All Standard Events (Excluding Annual Flagship Fests)
     const currentYearStandardEvents = events.filter(e => {
@@ -297,7 +302,7 @@ function AdminDashboardContent() {
             graduation_year: (teamModal?.graduation_year || '2026').trim(),
             skills: rawSkillsArr,
             achievements: rawAchieveArr,
-            academicYear: teamModal?.academicYear || '2026-27'
+            academicYear: teamModal?.academicYear || getCurrentAcademicYear()
         };
 
         setSaving(true);
@@ -345,12 +350,17 @@ function AdminDashboardContent() {
         }
     };
 
-    const handleMoveTeamMember = async (index: number, direction: 'up' | 'down') => {
-        const newIndex = direction === 'up' ? index - 1 : index + 1;
-        if (newIndex < 0 || newIndex >= team.length) return;
+    const handleMoveTeamMember = async (memberId: string, direction: 'up' | 'down') => {
+        const filteredIdx = currentYearTeam.findIndex((m) => m.id === memberId);
+        if (filteredIdx === -1) return;
+        const targetFilteredIdx = direction === 'up' ? filteredIdx - 1 : filteredIdx + 1;
+        if (targetFilteredIdx < 0 || targetFilteredIdx >= currentYearTeam.length) return;
+        const fromIdx = team.findIndex((m) => m.id === memberId);
+        const toIdx = team.findIndex((m) => m.id === currentYearTeam[targetFilteredIdx].id);
+        if (fromIdx === -1 || toIdx === -1) return;
         const reordered = [...team];
-        const [moved] = reordered.splice(index, 1);
-        reordered.splice(newIndex, 0, moved);
+        const [moved] = reordered.splice(fromIdx, 1);
+        reordered.splice(toIdx, 0, moved);
         await reorderTeamMembers(reordered);
     };
 
@@ -363,8 +373,10 @@ function AdminDashboardContent() {
         await reorderStaffMembers(reordered);
     };
 
-    const handleReorderTeam = async (fromIndex: number, toIndex: number) => {
-        if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0 || fromIndex >= team.length || toIndex >= team.length) return;
+    const handleReorderTeam = async (fromId: string, toId: string) => {
+        const fromIndex = team.findIndex((m) => m.id === fromId);
+        const toIndex = team.findIndex((m) => m.id === toId);
+        if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0) return;
         const reordered = [...team];
         const [moved] = reordered.splice(fromIndex, 1);
         reordered.splice(toIndex, 0, moved);
@@ -1376,31 +1388,55 @@ function AdminDashboardContent() {
             {/* TAB 5: STUDENT TEAM MANAGER */}
             {activeTab === 'team' && (
                 <div className="space-y-6">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 className="text-xl font-bold flex items-center gap-2">
                                 <Users className="text-primary" size={20} />
                                 Student Council Team
                             </h2>
-                            <p className="text-xs text-muted-foreground">Manage student committee members, roles, designations, and social profiles displayed on `/team`.</p>
+                            <p className="text-xs text-muted-foreground">Manage student committee members by academic batch (remembered from 2026-27 onwards).</p>
                         </div>
-                        <Button
-                            variant="neon"
-                            size="sm"
-                            className="rounded-xl gap-2 font-bold min-h-[44px]"
-                            onClick={() => setTeamModal({ graduation_year: '2026' })}
-                        >
-                            <Plus size={16} aria-hidden="true" /> Add Team Member
-                        </Button>
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            <label htmlFor="admin-team-year-filter" className="sr-only">Filter team by academic year</label>
+                            <select
+                                id="admin-team-year-filter"
+                                value={teamYearFilter}
+                                onChange={(e) => setTeamYearFilter(e.target.value)}
+                                className="rounded-xl px-3 py-2 min-h-[44px] text-xs font-bold border border-black/15 dark:border-white/15 bg-white dark:bg-[#110d20] text-foreground"
+                            >
+                                <option value="all" className="bg-white dark:bg-[#110d20] text-foreground">All Years ({team.length})</option>
+                                {teamYears.map((yr) => {
+                                    const yrCount = team.filter((m) => (m.academicYear || '2026-27') === yr).length;
+                                    return (
+                                        <option key={yr} value={yr} className="bg-white dark:bg-[#110d20] text-foreground">
+                                            {yr} ({yrCount})
+                                        </option>
+                                    );
+                                })}
+                            </select>
+                            <Button
+                                variant="neon"
+                                size="sm"
+                                className="rounded-xl gap-2 font-bold min-h-[44px]"
+                                onClick={() =>
+                                    setTeamModal({
+                                        academicYear: teamYearFilter !== 'all' ? teamYearFilter : getCurrentAcademicYear(),
+                                        graduation_year: '2027',
+                                    })
+                                }
+                            >
+                                <Plus size={16} aria-hidden="true" /> Add Team Member
+                            </Button>
+                        </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        {team.map((m, idx) => (
+                        {currentYearTeam.map((m, idx) => (
                             <div
                                 key={m.id}
                                 draggable
                                 onDragStart={(e) => {
-                                    e.dataTransfer.setData('text/plain', idx.toString());
+                                    e.dataTransfer.setData('text/plain', m.id);
                                     e.currentTarget.classList.add('opacity-40', 'border-primary');
                                 }}
                                 onDragEnd={(e) => {
@@ -1412,9 +1448,9 @@ function AdminDashboardContent() {
                                 }}
                                 onDrop={async (e) => {
                                     e.preventDefault();
-                                    const fromIdx = parseInt(e.dataTransfer.getData('text/plain'), 10);
-                                    if (!isNaN(fromIdx) && fromIdx !== idx) {
-                                        await handleReorderTeam(fromIdx, idx);
+                                    const fromId = e.dataTransfer.getData('text/plain');
+                                    if (fromId && fromId !== m.id) {
+                                        await handleReorderTeam(fromId, m.id);
                                     }
                                 }}
                                 className="min-w-0 p-5 rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-white/5 backdrop-blur-xl space-y-4 flex flex-col justify-between hover:border-black/20 dark:hover:border-white/20 transition-all relative group cursor-grab active:cursor-grabbing"
@@ -1429,11 +1465,10 @@ function AdminDashboardContent() {
                                             )}
                                         </div>
                                         <div className="space-y-1 flex-1 min-w-0 pr-6">
-                                            {m.graduation_year && (
-                                                <div className="flex items-center gap-1.5 flex-wrap">
-                                                    <span className="px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-muted-foreground text-[10px] font-bold">Class of &apos;{m.graduation_year.slice(-2)}</span>
-                                                </div>
-                                            )}
+                                            <div className="flex items-center gap-1.5 flex-wrap">
+                                                <span className="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-bold">{m.academicYear || '2026-27'}</span>
+                                                {m.graduation_year && <span className="px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-muted-foreground text-[10px] font-bold">Class of &apos;{m.graduation_year.slice(-2)}</span>}
+                                            </div>
                                             <h3 className="font-bold text-base text-foreground truncate">{m.name}</h3>
                                             <p className="text-xs text-cyan-700 dark:text-cyan-400 font-semibold">{m.role}</p>
                                         </div>
@@ -1463,10 +1498,10 @@ function AdminDashboardContent() {
 
                                 <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-black/10 dark:border-white/10">
                                     <div className="flex items-center gap-1 bg-black/5 dark:bg-white/5 p-1 rounded-xl border border-black/10 dark:border-white/10">
-                                        <Button size="icon" variant="ghost" aria-label={`Move ${m.name} up`} className="h-9 w-9 rounded-lg text-slate-700 dark:text-slate-300 hover:text-foreground disabled:opacity-30" disabled={idx === 0} onClick={() => handleMoveTeamMember(idx, 'up')} title="Move Up">
+                                        <Button size="icon" variant="ghost" aria-label={`Move ${m.name} up`} className="h-9 w-9 rounded-lg text-slate-700 dark:text-slate-300 hover:text-foreground disabled:opacity-30" disabled={idx === 0} onClick={() => handleMoveTeamMember(m.id, 'up')} title="Move Up">
                                             <ChevronUp size={14} aria-hidden="true" />
                                         </Button>
-                                        <Button size="icon" variant="ghost" aria-label={`Move ${m.name} down`} className="h-9 w-9 rounded-lg text-slate-700 dark:text-slate-300 hover:text-foreground disabled:opacity-30" disabled={idx === team.length - 1} onClick={() => handleMoveTeamMember(idx, 'down')} title="Move Down">
+                                        <Button size="icon" variant="ghost" aria-label={`Move ${m.name} down`} className="h-9 w-9 rounded-lg text-slate-700 dark:text-slate-300 hover:text-foreground disabled:opacity-30" disabled={idx === currentYearTeam.length - 1} onClick={() => handleMoveTeamMember(m.id, 'down')} title="Move Down">
                                             <ChevronDown size={14} aria-hidden="true" />
                                         </Button>
                                     </div>
@@ -2125,10 +2160,25 @@ function AdminDashboardContent() {
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div>
+                                <label htmlFor="team-academic-year" className="font-bold text-zinc-300 block mb-1">Committee Year *</label>
+                                <select
+                                    id="team-academic-year"
+                                    value={teamModal.academicYear || getCurrentAcademicYear()}
+                                    onChange={(e) => setTeamModal({ ...teamModal, academicYear: e.target.value })}
+                                    className="w-full px-3 py-2 rounded-xl bg-[#110d20] text-white border border-white/10"
+                                >
+                                    {teamYears.map((yr) => (
+                                        <option key={yr} value={yr} className="bg-[#110d20] text-white">
+                                            {yr}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
                             <div>
                                 <label htmlFor="team-grad" className="font-bold text-zinc-300 block mb-1">Graduation Year</label>
-                                <input id="team-grad" type="text" placeholder="2026" value={teamModal.graduation_year || ''} onChange={(e) => setTeamModal({ ...teamModal, graduation_year: e.target.value })} className="w-full px-4 py-2 rounded-xl bg-white/5 border border-white/10" />
+                                <input id="team-grad" type="text" placeholder="2027" value={teamModal.graduation_year || ''} onChange={(e) => setTeamModal({ ...teamModal, graduation_year: e.target.value })} className="w-full px-4 py-2 rounded-xl bg-white/5 border border-white/10" />
                             </div>
                             <div>
                                 <label htmlFor="team-email" className="font-bold text-zinc-300 block mb-1">Email</label>
