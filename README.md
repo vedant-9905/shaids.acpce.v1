@@ -321,4 +321,4 @@ This repository serves strictly as a **production showcase and architectural ref
 
 See [Terms of Use](./TERMS_OF_USE.md) and [Privacy Policy](./PRIVACY_POLICY.md).
 
-**Built with ❤️ by the SHAIDS Tech Team — Department of AI & Data Science, ACPCE Navi Mumbai**
+**Built with ❤️ by Vedant Mahamunkar & Jay Nagavkar — Department of AI & Data Science, ACPCE Navi Mumbai**
