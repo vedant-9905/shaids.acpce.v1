@@ -753,15 +753,19 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
                 });
         }
 
-        // Adaptive Heartbeat & Instant Tab Focus Revalidation
-        // Only polls when window is active & visible (saves 100% CPU & battery when in background)
+        // Adaptive Heartbeat & Tab Focus Revalidation
+        // Realtime WebSockets push ~20ms updates; polling acts as a fallback only while visible.
+        // Public visitor tabs poll conservatively (2m focus throttle / 5m heartbeat) to minimize egress.
+        const isAdminRoute = typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+        const focusThrottleMs = isAdminRoute ? 15_000 : 120_000;
+        const heartbeatMs = isAdminRoute ? 30_000 : 300_000;
         let heartbeatInterval: ReturnType<typeof setInterval> | null = null;
         let lastCheckTime = Date.now();
 
         const triggerSmartCheck = () => {
             if (typeof document !== 'undefined' && document.hidden) return;
             const now = Date.now();
-            if (now - lastCheckTime > 15000) {
+            if (now - lastCheckTime > focusThrottleMs) {
                 lastCheckTime = now;
                 refreshContent();
             }
@@ -771,7 +775,7 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
             if (typeof document !== 'undefined' && !document.hidden) {
                 triggerSmartCheck();
                 if (!heartbeatInterval) {
-                    heartbeatInterval = setInterval(triggerSmartCheck, 30000);
+                    heartbeatInterval = setInterval(triggerSmartCheck, heartbeatMs);
                 }
             } else {
                 if (heartbeatInterval) {
@@ -782,7 +786,7 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
         };
 
         if (typeof document !== 'undefined' && !document.hidden) {
-            heartbeatInterval = setInterval(triggerSmartCheck, 30000);
+            heartbeatInterval = setInterval(triggerSmartCheck, heartbeatMs);
         }
 
         document.addEventListener('visibilitychange', handleVisibilityChange);
