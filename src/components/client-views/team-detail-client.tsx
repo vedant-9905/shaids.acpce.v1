@@ -153,7 +153,7 @@ export function TeamDetailClient({ params }: { params: Promise<{ id: string }> }
                                 <User size={16} className="text-sky-600 dark:text-sky-400" aria-hidden="true" /> Overview
                             </h2>
                             <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">
-                                {member.bio || `Core student council member at SHAIDS.`}
+                                {member.bio || `Student committee member at SHAIDS.`}
                             </p>
                         </motion.div>
 

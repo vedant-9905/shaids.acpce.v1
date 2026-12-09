@@ -24,7 +24,7 @@ export function FeatureShowcase() {
         },
         {
             title: "Meet the Team",
-            description: "Get to know the passionate students driving SHAIDS forward. Our core committee works tirelessly to bring you the best opportunities.",
+            description: "Get to know the passionate students driving SHAIDS forward. Our student committee works tirelessly to bring you the best opportunities.",
             link: "/team",
             icon: <Users className="w-6 h-6" aria-hidden="true" />,
             color: "from-blue-500 to-cyan-500",

@@ -287,7 +287,7 @@ function AdminDashboardContent() {
             id: teamModal?.id || generateUUID(),
             name,
             role,
-            category: teamModal?.category || 'Core Team',
+            category: teamModal?.category || 'Student Committee',
             image_url: (teamModal?.image_url || '').trim(),
             github: safeGithub,
             linkedin: safeLinkedin,
@@ -1429,10 +1429,11 @@ function AdminDashboardContent() {
                                             )}
                                         </div>
                                         <div className="space-y-1 flex-1 min-w-0 pr-6">
-                                            <div className="flex items-center gap-1.5 flex-wrap">
-                                                <span className="px-2 py-0.5 rounded-md bg-primary/15 text-primary text-[10px] font-bold uppercase tracking-wider">{m.category || 'Core Team'}</span>
-                                                {m.graduation_year && <span className="px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-muted-foreground text-[10px] font-bold">Class of &apos;{m.graduation_year.slice(-2)}</span>}
-                                            </div>
+                                            {m.graduation_year && (
+                                                <div className="flex items-center gap-1.5 flex-wrap">
+                                                    <span className="px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-muted-foreground text-[10px] font-bold">Class of &apos;{m.graduation_year.slice(-2)}</span>
+                                                </div>
+                                            )}
                                             <h3 className="font-bold text-base text-foreground truncate">{m.name}</h3>
                                             <p className="text-xs text-cyan-700 dark:text-cyan-400 font-semibold">{m.role}</p>
                                         </div>

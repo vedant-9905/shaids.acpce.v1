@@ -58,7 +58,7 @@ export function TeamIndividualClient({ params }: { params: Promise<{ id: string 
                 >
                     <Link href="/team" className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-12 group font-medium py-1">
                         <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" aria-hidden="true" />
-                        Back to Team Core
+                        Back to Team
                     </Link>
                 </motion.div>
 
@@ -159,7 +159,7 @@ export function TeamIndividualClient({ params }: { params: Promise<{ id: string 
                                 <div className="h-px flex-1 bg-black/10 dark:bg-white/5" aria-hidden="true" />
                             </div>
                             <p className="text-lg text-muted-foreground leading-relaxed font-medium whitespace-pre-wrap">
-                                {member.bio || `Core student council member at SHAIDS.`}
+                                {member.bio || `Student committee member at SHAIDS.`}
                             </p>
                         </motion.section>
 
