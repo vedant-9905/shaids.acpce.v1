@@ -110,8 +110,8 @@ shaids-website-v1.0/
 │       ├── supabase.ts           # Supabase client, client image compression, media upload/delete
 │       ├── supabase-schema.sql   # Complete database DDL & hardened RLS policies (321 lines)
 │       ├── use-dialog.ts         # Accessible Escape, scroll-lock & Tab focus-trap hook
-│       └── utils.ts              # cn(), sanitizeSafeUrl(), formatDisplayDate()
-├── next.config.ts                # Image optimization formats, remote patterns, dev origins
+│       └── utils.ts              # cn(), sanitizeSafeUrl(), buildSafeMailto(), formatDisplayDate()
+├── next.config.ts                # Security headers (CSP/HSTS/XFO), image remote patterns & formats
 └── tsconfig.json
 ```
 
@@ -228,7 +228,7 @@ Accessible at `/admin` (authenticated via Supabase Auth in `AdminShell` with a 3
 
 - **7 Management Tabs:** `Overview & Home Gallery`, `Events`, `College Fests & Sub-Events`, `Achievements & Projects`, `Student Committee`, `Faculty`, `Resources`
 - **Client-Side Image Compression (`compressImageFile`):** Automatically caps raster uploads at `1600px` max dimension and converts to WebP (`0.82` quality, JPEG `0.84` fallback) before upload, never inflating files larger than the original.
-- **Built-In Canvas Image Cropper (`ImageCropperModal`):** `16:9` crop for banners/posters and `1:1` crop for member/faculty avatars with zoom and 90° rotation.
+- **Built-In Rectangular Box Image Cropper (`ImageCropperModal`):** Drag-and-resize selection box with 8 handles, `Free` custom aspect ratio + `1:1`, `4:3`, `16:9`, and `3:4` presets, 90° rotation, and WebP/JPEG export.
 - **Automatic Storage Garbage Collection (`deleteMediaFile`):** Deletes replaced or removed `shaids-assets` files from Supabase Storage once database persistence succeeds.
 - **Accessible Modal Controls (`useDialogBehavior`):** Stable focus retention across form keystrokes, Escape-to-close, Tab focus trapping, and backdrop drag protection.
 
@@ -249,7 +249,7 @@ Accessible at `/admin` (authenticated via Supabase Auth in `AdminShell` with a 3
 | `StaffCard` | `team/staff-card.tsx` | Faculty directory card with designation, department & email |
 | `ResourceCard` | `resources/resource-card.tsx` | Resource card with category icons and direct sanitized links |
 | `ImageLightbox` | `ui/image-lightbox.tsx` | Full-screen gallery viewer with keyboard navigation, zoom & thumbnails |
-| `ImageCropperModal` | `ui/image-cropper-modal.tsx` | Canvas image cropper outputting `800px`-wide JPEG files |
+| `ImageCropperModal` | `ui/image-cropper-modal.tsx` | Rectangular box cropper (`Free`, `1:1`, `4:3`, `16:9`, `3:4`) outputting WebP/JPEG files |
 | `FestGalleryMarquee` | `ui/fest-gallery-marquee.tsx` | Continuous marquee photo strip with lightbox click support |
 | `ShareModal` | `ui/share-modal.tsx` | WhatsApp, LinkedIn, X/Twitter, Instagram copy-caption & native Web Share |
 | `DetailLoadingState` | `ui/detail-loading-state.tsx` | Cold-load spinner preventing false 404 flashes on direct `[id]` visits |
