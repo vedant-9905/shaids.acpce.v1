@@ -49,7 +49,7 @@ export function TeamDetailClient({ params }: { params: Promise<{ id: string }> }
             {/* Ambient Spotlight */}
             <div className="absolute top-1/4 left-1/4 -translate-x-1/2 w-[500px] h-[500px] bg-sky-500/10 rounded-full blur-[140px] pointer-events-none -z-10" aria-hidden="true" />
 
-            <div className="container mx-auto px-4 pt-32 pb-24 max-w-4xl">
+            <div className="container mx-auto px-4 pt-32 pb-24 max-w-6xl">
                 <motion.div
                     initial={{ opacity: 0, x: -15 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -61,31 +61,39 @@ export function TeamDetailClient({ params }: { params: Promise<{ id: string }> }
                     </Link>
                 </motion.div>
 
-                <div className="grid md:grid-cols-3 gap-8 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
                     {/* Left Column: Avatar Card & Social Icons */}
                     <motion.div
                         initial={{ opacity: 0, y: 25 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.6, ease: "easeOut" }}
-                        className="md:col-span-1 min-w-0 p-6 rounded-3xl border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/90 backdrop-blur-2xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] text-center space-y-4 relative overflow-hidden"
+                        className="lg:col-span-4 min-w-0 p-8 sm:p-10 rounded-[2.5rem] border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/90 backdrop-blur-2xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] text-center space-y-6 relative overflow-hidden"
                     >
                         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-sky-400/40 to-transparent pointer-events-none" aria-hidden="true" />
 
-                        <div className="relative w-40 h-40 mx-auto rounded-full border-2 border-sky-400/20 overflow-hidden bg-black/5 dark:bg-white/5 flex items-center justify-center shadow-md group">
-                            {member.image_url ? (
-                                <Image fill priority src={member.image_url} alt={member.name} sizes="160px" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                            ) : (
-                                <span className="text-5xl opacity-40" aria-hidden="true">👤</span>
+                        <div className="relative w-44 h-44 sm:w-52 sm:h-52 mx-auto">
+                            <div className="absolute inset-0 bg-sky-400/20 rounded-full blur-2xl pointer-events-none" aria-hidden="true" />
+                            <div className="relative w-full h-full rounded-full border-2 border-sky-400/25 overflow-hidden bg-black/5 dark:bg-white/5 flex items-center justify-center shadow-lg group">
+                                {member.image_url ? (
+                                    <Image fill priority src={member.image_url} alt={member.name} sizes="(max-width: 640px) 176px, 208px" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                                ) : (
+                                    <span className="text-6xl opacity-40" aria-hidden="true">👤</span>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="space-y-1.5">
+                            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">{member.name}</h1>
+                            <p className="text-sky-600 dark:text-sky-400 font-bold text-xs sm:text-sm uppercase tracking-widest">{member.role}</p>
+                            {member.graduation_year && (
+                                <p className="text-xs font-semibold text-muted-foreground pt-1">
+                                    Class of &apos;{member.graduation_year.slice(-2)}
+                                </p>
                             )}
                         </div>
 
-                        <div>
-                            <h1 className="text-xl font-bold tracking-tight text-foreground">{member.name}</h1>
-                            <p className="text-sky-600 dark:text-sky-400 font-semibold text-xs uppercase tracking-wider mt-1">{member.role}</p>
-                        </div>
-
                         {hasContacts && (
-                            <div className="flex justify-center items-center gap-2 pt-4 border-t border-black/10 dark:border-white/10">
+                            <div className="flex justify-center items-center gap-3 pt-5 border-t border-black/10 dark:border-white/10">
                                 {safeGithub && (
                                     <motion.a
                                         whileHover={{ scale: 1.15, y: -2 }}
@@ -94,9 +102,9 @@ export function TeamDetailClient({ params }: { params: Promise<{ id: string }> }
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         aria-label={`${member.name} on GitHub`}
-                                        className="p-2 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-sky-400/10 text-muted-foreground hover:text-sky-600 dark:hover:text-sky-400 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                                        className="p-3 rounded-2xl bg-black/5 dark:bg-white/5 hover:bg-sky-400/10 text-muted-foreground hover:text-sky-600 dark:hover:text-sky-400 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                                     >
-                                        <Github size={18} aria-hidden="true" />
+                                        <Github size={20} aria-hidden="true" />
                                     </motion.a>
                                 )}
                                 {safeLinkedin && (
@@ -107,9 +115,9 @@ export function TeamDetailClient({ params }: { params: Promise<{ id: string }> }
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         aria-label={`${member.name} on LinkedIn`}
-                                        className="p-2 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-sky-400/10 text-muted-foreground hover:text-sky-600 dark:hover:text-sky-400 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                                        className="p-3 rounded-2xl bg-black/5 dark:bg-white/5 hover:bg-sky-400/10 text-muted-foreground hover:text-sky-600 dark:hover:text-sky-400 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                                     >
-                                        <Linkedin size={18} aria-hidden="true" />
+                                        <Linkedin size={20} aria-hidden="true" />
                                     </motion.a>
                                 )}
                                 {safeInstagram && (
@@ -120,9 +128,9 @@ export function TeamDetailClient({ params }: { params: Promise<{ id: string }> }
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         aria-label={`${member.name} on Instagram`}
-                                        className="p-2 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-sky-400/10 text-muted-foreground hover:text-sky-600 dark:hover:text-sky-400 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                                        className="p-3 rounded-2xl bg-black/5 dark:bg-white/5 hover:bg-sky-400/10 text-muted-foreground hover:text-sky-600 dark:hover:text-sky-400 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                                     >
-                                        <Instagram size={18} aria-hidden="true" />
+                                        <Instagram size={20} aria-hidden="true" />
                                     </motion.a>
                                 )}
                                 {safeMailto && (
@@ -131,9 +139,9 @@ export function TeamDetailClient({ params }: { params: Promise<{ id: string }> }
                                         whileTap={{ scale: 0.95 }}
                                         href={safeMailto}
                                         aria-label={`Email ${member.name}`}
-                                        className="p-2 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-sky-400/10 text-muted-foreground hover:text-sky-600 dark:hover:text-sky-400 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                                        className="p-3 rounded-2xl bg-black/5 dark:bg-white/5 hover:bg-sky-400/10 text-muted-foreground hover:text-sky-600 dark:hover:text-sky-400 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                                     >
-                                        <Mail size={18} aria-hidden="true" />
+                                        <Mail size={20} aria-hidden="true" />
                                     </motion.a>
                                 )}
                             </div>
@@ -141,18 +149,18 @@ export function TeamDetailClient({ params }: { params: Promise<{ id: string }> }
                     </motion.div>
 
                     {/* Right Column: Clean Bio & Detailed Sections */}
-                    <div className="md:col-span-2 min-w-0 space-y-6">
+                    <div className="lg:col-span-8 min-w-0 space-y-6">
                         <motion.div
                             initial={{ opacity: 0, y: 25 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
-                            className="p-6 rounded-3xl border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/90 backdrop-blur-2xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] space-y-3 relative overflow-hidden"
+                            className="p-7 sm:p-9 rounded-[2rem] sm:rounded-[2.5rem] border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/90 backdrop-blur-2xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] space-y-4 relative overflow-hidden"
                         >
                             <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-black/10 dark:via-white/20 to-transparent pointer-events-none" aria-hidden="true" />
-                            <h2 className="text-sm font-bold text-foreground flex items-center gap-2 uppercase tracking-wider">
-                                <User size={16} className="text-sky-600 dark:text-sky-400" aria-hidden="true" /> Overview
+                            <h2 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2 uppercase tracking-wider">
+                                <User size={18} className="text-sky-600 dark:text-sky-400" aria-hidden="true" /> Overview
                             </h2>
-                            <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed whitespace-pre-wrap">
                                 {member.bio || `Student committee member at SHAIDS.`}
                             </p>
                         </motion.div>
@@ -162,18 +170,18 @@ export function TeamDetailClient({ params }: { params: Promise<{ id: string }> }
                                 initial={{ opacity: 0, y: 25 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
-                                className="p-6 rounded-3xl border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/90 backdrop-blur-2xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] space-y-3 relative overflow-hidden"
+                                className="p-7 sm:p-9 rounded-[2rem] sm:rounded-[2.5rem] border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/90 backdrop-blur-2xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] space-y-4 relative overflow-hidden"
                             >
                                 <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-sky-400/20 to-transparent pointer-events-none" aria-hidden="true" />
-                                <h2 className="text-sm font-bold text-foreground flex items-center gap-2 uppercase tracking-wider">
-                                    <Sparkles size={16} className="text-sky-600 dark:text-sky-400" aria-hidden="true" /> Skills &amp; Technical Focus
+                                <h2 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2 uppercase tracking-wider">
+                                    <Sparkles size={18} className="text-sky-600 dark:text-sky-400" aria-hidden="true" /> Skills &amp; Technical Focus
                                 </h2>
-                                <div className="flex flex-wrap gap-2">
+                                <div className="flex flex-wrap gap-2.5">
                                     {skills.map((skill: string) => (
                                         <motion.span
                                             key={skill}
                                             whileHover={{ scale: 1.05 }}
-                                            className="px-3 py-1.5 rounded-xl bg-sky-500/10 border border-sky-500/20 text-xs font-semibold text-sky-700 dark:text-sky-300 inline-block cursor-default"
+                                            className="px-4 py-2 rounded-xl bg-sky-500/10 border border-sky-500/20 text-xs sm:text-sm font-semibold text-sky-700 dark:text-sky-300 inline-block cursor-default"
                                         >
                                             {skill}
                                         </motion.span>
@@ -187,16 +195,16 @@ export function TeamDetailClient({ params }: { params: Promise<{ id: string }> }
                                 initial={{ opacity: 0, y: 25 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.6, delay: 0.3, ease: "easeOut" }}
-                                className="p-6 rounded-3xl border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/90 backdrop-blur-2xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] space-y-3 relative overflow-hidden"
+                                className="p-7 sm:p-9 rounded-[2rem] sm:rounded-[2.5rem] border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/90 backdrop-blur-2xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] space-y-4 relative overflow-hidden"
                             >
                                 <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-purple-400/20 to-transparent pointer-events-none" aria-hidden="true" />
-                                <h2 className="text-sm font-bold text-foreground flex items-center gap-2 uppercase tracking-wider">
-                                    <Award size={16} className="text-sky-600 dark:text-sky-400" aria-hidden="true" /> Interests &amp; Achievements
+                                <h2 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2 uppercase tracking-wider">
+                                    <Award size={18} className="text-sky-600 dark:text-sky-400" aria-hidden="true" /> Interests &amp; Achievements
                                 </h2>
-                                <ul className="space-y-2 text-xs text-muted-foreground">
+                                <ul className="space-y-2.5 text-sm sm:text-base text-muted-foreground">
                                     {achievements.map((ach: string) => (
-                                        <li key={ach} className="flex items-start gap-2.5">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-sky-500 mt-1.5 shrink-0" aria-hidden="true" />
+                                        <li key={ach} className="flex items-start gap-3">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-sky-500 mt-2 shrink-0" aria-hidden="true" />
                                             <span>{ach}</span>
                                         </li>
                                     ))}

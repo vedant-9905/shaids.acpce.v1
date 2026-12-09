@@ -44,7 +44,7 @@ export function StaffDetailClient({ params }: { params: Promise<{ id: string }> 
             {/* Ambient Spotlight */}
             <div className="absolute top-1/4 left-1/4 -translate-x-1/2 w-[500px] h-[500px] bg-purple-500/10 rounded-full blur-[140px] pointer-events-none -z-10" aria-hidden="true" />
 
-            <div className="container mx-auto px-4 pt-32 pb-24 max-w-4xl">
+            <div className="container mx-auto px-4 pt-32 pb-24 max-w-6xl">
                 <motion.div
                     initial={{ opacity: 0, x: -15 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -56,58 +56,61 @@ export function StaffDetailClient({ params }: { params: Promise<{ id: string }> 
                     </Link>
                 </motion.div>
 
-                <div className="grid md:grid-cols-3 gap-8 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
                     {/* Left Column: Avatar & Mail Icon */}
                     <motion.div
                         initial={{ opacity: 0, y: 25 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.6, ease: "easeOut" }}
-                        className="md:col-span-1 min-w-0 p-6 rounded-3xl border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/90 backdrop-blur-2xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] text-center space-y-4 relative overflow-hidden"
+                        className="lg:col-span-4 min-w-0 p-8 sm:p-10 rounded-[2.5rem] border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/90 backdrop-blur-2xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] text-center space-y-6 relative overflow-hidden"
                     >
                         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-purple-400/40 to-transparent pointer-events-none" aria-hidden="true" />
 
-                        <div className="relative w-40 h-40 mx-auto rounded-full border-2 border-sky-400/20 overflow-hidden bg-black/5 dark:bg-white/5 flex items-center justify-center shadow-md group">
-                            {member.image_url ? (
-                                <Image fill priority src={member.image_url} alt={member.name} sizes="160px" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                            ) : (
-                                <span className="text-5xl opacity-40" aria-hidden="true">🎓</span>
-                            )}
+                        <div className="relative w-44 h-44 sm:w-52 sm:h-52 mx-auto">
+                            <div className="absolute inset-0 bg-purple-400/20 rounded-full blur-2xl pointer-events-none" aria-hidden="true" />
+                            <div className="relative w-full h-full rounded-full border-2 border-sky-400/25 overflow-hidden bg-black/5 dark:bg-white/5 flex items-center justify-center shadow-lg group">
+                                {member.image_url ? (
+                                    <Image fill priority src={member.image_url} alt={member.name} sizes="(max-width: 640px) 176px, 208px" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                                ) : (
+                                    <span className="text-6xl opacity-40" aria-hidden="true">🎓</span>
+                                )}
+                            </div>
                         </div>
 
-                        <div>
-                            <h1 className="text-xl font-bold tracking-tight text-foreground">{member.name}</h1>
-                            <p className="text-sky-600 dark:text-sky-400 font-semibold text-xs uppercase tracking-wider mt-1">{member.designation}</p>
+                        <div className="space-y-1.5">
+                            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">{member.name}</h1>
+                            <p className="text-sky-600 dark:text-sky-400 font-bold text-xs sm:text-sm uppercase tracking-widest">{member.designation}</p>
                         </div>
 
                         {safeMailto && (
-                            <div className="flex justify-center items-center gap-3 pt-4 border-t border-black/10 dark:border-white/10">
+                            <div className="flex justify-center items-center gap-3 pt-5 border-t border-black/10 dark:border-white/10">
                                 <motion.a
                                     whileHover={{ scale: 1.15, y: -2 }}
                                     whileTap={{ scale: 0.95 }}
                                     href={safeMailto}
                                     aria-label={`Email ${member.name}`}
-                                    className="p-2.5 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-sky-400/10 text-muted-foreground hover:text-sky-600 dark:hover:text-sky-400 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                                    className="p-3 rounded-2xl bg-black/5 dark:bg-white/5 hover:bg-sky-400/10 text-muted-foreground hover:text-sky-600 dark:hover:text-sky-400 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                                     title="Send Email"
                                 >
-                                    <Mail size={18} aria-hidden="true" />
+                                    <Mail size={20} aria-hidden="true" />
                                 </motion.a>
                             </div>
                         )}
                     </motion.div>
 
                     {/* Right Column: Details & Sections */}
-                    <div className="md:col-span-2 min-w-0 space-y-6">
+                    <div className="lg:col-span-8 min-w-0 space-y-6">
                         <motion.div
                             initial={{ opacity: 0, y: 25 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
-                            className="p-6 rounded-3xl border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/90 backdrop-blur-2xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] space-y-3 relative overflow-hidden"
+                            className="p-7 sm:p-9 rounded-[2rem] sm:rounded-[2.5rem] border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/90 backdrop-blur-2xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] space-y-4 relative overflow-hidden"
                         >
                             <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-black/10 dark:via-white/20 to-transparent pointer-events-none" aria-hidden="true" />
-                            <h2 className="text-sm font-bold text-foreground flex items-center gap-2 uppercase tracking-wider">
-                                <User size={16} className="text-sky-600 dark:text-sky-400" aria-hidden="true" /> Overview
+                            <h2 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2 uppercase tracking-wider">
+                                <User size={18} className="text-sky-600 dark:text-sky-400" aria-hidden="true" /> Overview
                             </h2>
-                            <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed whitespace-pre-wrap">
                                 {member.bio || `Faculty member at ACPCE Artificial Intelligence & Data Science department.`}
                             </p>
                         </motion.div>
@@ -117,33 +120,33 @@ export function StaffDetailClient({ params }: { params: Promise<{ id: string }> 
                                 initial={{ opacity: 0, y: 25 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
-                                className="p-6 rounded-3xl border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/90 backdrop-blur-2xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] space-y-4 relative overflow-hidden"
+                                className="p-7 sm:p-9 rounded-[2rem] sm:rounded-[2.5rem] border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/90 backdrop-blur-2xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] space-y-5 relative overflow-hidden"
                             >
                                 <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-purple-400/20 to-transparent pointer-events-none" aria-hidden="true" />
-                                <h2 className="text-sm font-bold text-foreground flex items-center gap-2 uppercase tracking-wider">
-                                    <Award size={16} className="text-sky-600 dark:text-sky-400" aria-hidden="true" /> Qualifications &amp; Background
+                                <h2 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2 uppercase tracking-wider">
+                                    <Award size={18} className="text-sky-600 dark:text-sky-400" aria-hidden="true" /> Qualifications &amp; Background
                                 </h2>
 
                                 {member.qualification && (
                                     <div>
-                                        <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">Qualification</span>
-                                        <div className="px-3.5 py-2 rounded-xl bg-sky-500/10 border border-sky-500/20 text-xs font-semibold text-sky-700 dark:text-sky-300 inline-block">
+                                        <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-2">Qualification</span>
+                                        <div className="px-4 py-2 rounded-xl bg-sky-500/10 border border-sky-500/20 text-xs sm:text-sm font-semibold text-sky-700 dark:text-sky-300 inline-block">
                                             {member.qualification}
                                         </div>
                                     </div>
                                 )}
 
                                 {expertise.length > 0 && (
-                                    <div className="pt-2 border-t border-black/5 dark:border-white/5">
-                                        <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                                            <Sparkles size={13} className="text-sky-600 dark:text-sky-400" aria-hidden="true" /> Key Expertise &amp; Topics
+                                    <div className="pt-3 border-t border-black/5 dark:border-white/5">
+                                        <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                                            <Sparkles size={14} className="text-sky-600 dark:text-sky-400" aria-hidden="true" /> Key Expertise &amp; Topics
                                         </span>
-                                        <div className="flex flex-wrap gap-2">
+                                        <div className="flex flex-wrap gap-2.5">
                                             {expertise.map((item, idx) => (
                                                 <motion.span
                                                     key={`${item}-${idx}`}
                                                     whileHover={{ scale: 1.05 }}
-                                                    className="px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs font-medium text-foreground shadow-sm cursor-default"
+                                                    className="px-4 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs sm:text-sm font-medium text-foreground shadow-sm cursor-default"
                                                 >
                                                     {item}
                                                 </motion.span>
