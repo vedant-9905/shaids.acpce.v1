@@ -117,7 +117,7 @@ export function Navbar() {
                                         <motion.span
                                             layoutId="navbar-indicator"
                                             className="absolute bottom-[2px] left-3 right-3 h-[1.5px] bg-primary/80 shadow-[0_0_10px_rgba(139,92,246,0.5)]"
-                                            transition={{ type: 'spring', bounce: 0.25, duration: 0.5 }}
+                                            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                                         />
                                     )}
                                 </Link>
@@ -150,13 +150,24 @@ export function Navbar() {
                     <button
                         ref={toggleBtnRef}
                         type="button"
-                        className="p-2 text-muted-foreground hover:text-primary transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full"
+                        className="p-2 text-muted-foreground hover:text-primary active:scale-95 transition-all min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full"
                         onClick={() => setOpenForPath(isOpen ? null : pathname)}
                         aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
                         aria-expanded={isOpen}
                         aria-controls="mobile-nav"
                     >
-                        {isOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+                        <AnimatePresence mode="wait" initial={false}>
+                            <motion.span
+                                key={isOpen ? 'close' : 'menu'}
+                                initial={{ opacity: 0, scale: 0.75, filter: 'blur(3px)' }}
+                                animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                                exit={{ opacity: 0, scale: 0.75, filter: 'blur(3px)' }}
+                                transition={{ duration: 0.16, ease: 'easeOut' }}
+                                className="inline-flex items-center justify-center"
+                            >
+                                {isOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+                            </motion.span>
+                        </AnimatePresence>
                     </button>
                 </div>
             </div>

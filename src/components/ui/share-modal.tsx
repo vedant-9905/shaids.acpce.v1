@@ -171,10 +171,21 @@ export function ShareModal({ isOpen, onClose, title, description, url }: ShareMo
                                     onClick={handleCopy}
                                     size="sm"
                                     variant={copied ? "default" : "neon"}
-                                    className="rounded-xl px-4 h-9 text-xs font-bold gap-1.5 shrink-0"
+                                    className={`rounded-xl px-4 min-h-[44px] text-xs font-bold gap-1.5 shrink-0 ${copied ? 'ring-2 ring-primary/40 ring-offset-2 ring-offset-background' : ''}`}
                                 >
-                                    {copied ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
-                                    {copied ? 'Copied' : 'Copy'}
+                                    <AnimatePresence mode="wait" initial={false}>
+                                        <motion.span
+                                            key={copied ? 'check' : 'copy'}
+                                            initial={{ opacity: 0, scale: 0.75, filter: 'blur(2px)' }}
+                                            animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                                            exit={{ opacity: 0, scale: 0.75, filter: 'blur(2px)' }}
+                                            transition={{ duration: 0.16, ease: 'easeOut' }}
+                                            className="inline-flex items-center gap-1.5"
+                                        >
+                                            {copied ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
+                                            {copied ? 'Copied' : 'Copy'}
+                                        </motion.span>
+                                    </AnimatePresence>
                                 </Button>
                             </div>
 

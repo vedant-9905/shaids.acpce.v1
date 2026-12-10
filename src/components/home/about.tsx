@@ -55,8 +55,21 @@ export function About() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true, amount: 'some' }}
                             transition={{ delay: index * 0.1 }}
-                            className="p-8 rounded-[2.5rem] border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/80 backdrop-blur-2xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] relative overflow-hidden hover:border-black/20 dark:hover:border-white/30 transition-all duration-500 hover:-translate-y-2 group min-w-0"
+                            onPointerMove={(e) => {
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                e.currentTarget.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
+                                e.currentTarget.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
+                            }}
+                            className="p-8 rounded-[2.5rem] border border-black/[0.08] dark:border-white/15 bg-white/90 dark:bg-[#0c0919]/80 backdrop-blur-2xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)] relative overflow-hidden hover:border-black/20 dark:hover:border-white/30 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1.5 group min-w-0"
                         >
+                            {/* Origin-aware desktop mouse spotlight */}
+                            <div
+                                className="pointer-events-none absolute -inset-px rounded-[2.5rem] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                                style={{
+                                    background: 'radial-gradient(360px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(139, 92, 246, 0.14), transparent 70%)',
+                                }}
+                                aria-hidden="true"
+                            />
                             <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-black/10 dark:via-white/20 to-transparent z-10 pointer-events-none" aria-hidden="true" />
                             <div className="mb-4 p-3 rounded-lg bg-primary/10 w-fit group-hover:scale-110 transition-transform duration-300">
                                 {feature.icon}

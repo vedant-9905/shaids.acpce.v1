@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { Building2, MessageSquare, Award } from 'lucide-react';
 
@@ -25,14 +26,22 @@ export function AboutNavigationTabs() {
                         href={tab.href}
                         aria-current={isActive ? 'page' : undefined}
                         className={cn(
-                            'flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-2xl text-xs md:text-sm font-bold transition-all border',
+                            'relative flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-2xl text-xs md:text-sm font-bold transition-[color,transform,border-color] duration-200 active:scale-[0.97] border overflow-hidden',
                             isActive
-                                ? 'bg-primary text-primary-foreground border-primary/50 shadow-[0_0_20px_rgba(139,92,246,0.4)] scale-105'
+                                ? 'text-primary-foreground border-primary/50 shadow-[0_0_20px_rgba(139,92,246,0.4)]'
                                 : 'bg-black/5 dark:bg-white/5 text-muted-foreground border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/20 hover:text-foreground'
                         )}
                     >
+                        {isActive && (
+                            <motion.span
+                                layoutId="about-active-tab"
+                                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                                className="absolute inset-0 bg-primary -z-10"
+                                aria-hidden="true"
+                            />
+                        )}
                         <Icon size={16} aria-hidden="true" />
-                        {tab.name}
+                        <span>{tab.name}</span>
                     </Link>
                 );
             })}

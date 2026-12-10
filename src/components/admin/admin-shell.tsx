@@ -53,9 +53,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             let isUserAuthenticated = false;
 
             if (isSupabaseConfigured && supabase) {
-                // Hard JWT verification: verify token isn't expired AND validate live against Supabase Auth server.
+                // Hard JWT verification: verify token isn't expired, server user is valid,
+                // and any enrolled 2FA (AAL2) requirement has been satisfied.
                 try {
-                    const [{ data: sessionData }, userRes] = await Promise.all([
+                    const [{ data: sessionData }, userRes, { data: aalData }] = await Promise.all([
                         supabase.auth.getSession().catch(() => ({ data: { session: null } })),
                         Promise.race([
                             supabase.auth.getUser().catch(() => ({ data: { user: null }, error: null })),
@@ -63,10 +64,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                                 setTimeout(() => resolve({ data: { user: null }, error: null }), 5000)
                             ),
                         ]),
+                        supabase.auth.mfa.getAuthenticatorAssuranceLevel().catch(() => ({ data: null })),
                     ]);
                     const expiresAtMs = (sessionData?.session?.expires_at ?? 0) * 1000;
                     const isTokenFresh = expiresAtMs > Date.now();
-                    if (isTokenFresh && userRes?.data?.user && !userRes.error) {
+                    const isMfaSatisfied = !aalData || aalData.nextLevel !== 'aal2' || aalData.currentLevel === 'aal2';
+                    if (isTokenFresh && isMfaSatisfied && userRes?.data?.user && !userRes.error) {
                         isUserAuthenticated = true;
                     } else {
                         clearAuthStorage();

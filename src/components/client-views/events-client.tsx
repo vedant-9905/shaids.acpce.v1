@@ -113,23 +113,32 @@ export function EventsClient({ initialEvents }: EventsClientProps) {
                 role="group"
                 aria-label="Filter events by category"
             >
-                {categories.map((cat) => (
-                    <motion.button
-                        type="button"
-                        key={cat.id}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.97 }}
-                        onClick={() => setSelectedCategory(cat.id)}
-                        aria-pressed={selectedCategory === cat.id}
-                        className={`px-5 py-2.5 min-h-[44px] rounded-2xl text-xs md:text-sm font-bold transition-all flex items-center gap-2 border cursor-pointer ${
-                            selectedCategory === cat.id
-                                ? 'bg-primary text-primary-foreground border-primary shadow-[0_0_25px_rgba(139,92,246,0.5)]'
-                                : 'bg-black/5 dark:bg-white/5 text-muted-foreground border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/20 hover:text-foreground backdrop-blur-md'
-                        }`}
-                    >
-                        {cat.label}
-                    </motion.button>
-                ))}
+                {categories.map((cat) => {
+                    const isSelected = selectedCategory === cat.id;
+                    return (
+                        <button
+                            type="button"
+                            key={cat.id}
+                            onClick={() => setSelectedCategory(cat.id)}
+                            aria-pressed={isSelected}
+                            className={`relative px-5 py-2.5 min-h-[44px] rounded-2xl text-xs md:text-sm font-bold transition-[color,transform,border-color] duration-200 active:scale-[0.97] flex items-center gap-2 border cursor-pointer overflow-hidden ${
+                                isSelected
+                                    ? 'text-primary-foreground border-primary shadow-[0_0_25px_rgba(139,92,246,0.5)]'
+                                    : 'bg-black/5 dark:bg-white/5 text-muted-foreground border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/20 hover:text-foreground backdrop-blur-md'
+                            }`}
+                        >
+                            {isSelected && (
+                                <motion.span
+                                    layoutId="events-category-pill"
+                                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                                    className="absolute inset-0 bg-primary -z-10"
+                                    aria-hidden="true"
+                                />
+                            )}
+                            <span>{cat.label}</span>
+                        </button>
+                    );
+                })}
             </div>
 
             {/* Main Events Column + Sticky Right Flagship Fests Pane */}
