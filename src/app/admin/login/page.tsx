@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { supabase, isSupabaseConfigured, clearAuthStorage } from '@/lib/supabase';
 import { Lock, Mail, Shield, ArrowRight, Sparkles, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -15,6 +15,14 @@ export default function AdminLoginPage() {
     const [loading, setLoading] = useState(false);
     const [failedAttempts, setFailedAttempts] = useState(0);
     const [lockedUntil, setLockedUntil] = useState<number>(0);
+
+    // Ensure visiting /admin/login always starts with a clean auth state
+    useEffect(() => {
+        clearAuthStorage();
+        if (isSupabaseConfigured && supabase) {
+            void supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+        }
+    }, []);
 
     const performLocalAuth = (normalizedEmail: string) => {
         if (isSupabaseConfigured || process.env.NODE_ENV === 'production') {

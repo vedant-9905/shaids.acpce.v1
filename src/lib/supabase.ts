@@ -13,11 +13,35 @@ export const supabase = isSupabaseConfigured
     ? createClient(supabaseUrl, supabaseAnonKey, {
         auth: {
             persistSession: typeof window !== 'undefined',
-            autoRefreshToken: typeof window !== 'undefined',
+            storage: typeof window !== 'undefined' ? window.sessionStorage : undefined,
+            autoRefreshToken: false,
             detectSessionInUrl: false,
         },
     })
     : null;
+
+/**
+ * Purges all admin session indicators and Supabase JWT keys from both
+ * localStorage (including legacy tokens) and sessionStorage immediately.
+ */
+export function clearAuthStorage(): void {
+    if (typeof window === 'undefined') return;
+    try {
+        window.sessionStorage.removeItem('shaids_admin_session');
+        const purgeFrom = (store: Storage) => {
+            for (let i = store.length - 1; i >= 0; i--) {
+                const key = store.key(i);
+                if (key && key.startsWith('sb-')) {
+                    store.removeItem(key);
+                }
+            }
+        };
+        purgeFrom(window.sessionStorage);
+        purgeFrom(window.localStorage);
+    } catch {
+        // Ignore restricted storage environments
+    }
+}
 
 /**
  * Checks if a string is a valid UUID v4

@@ -2,9 +2,9 @@
 
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { supabase, isSupabaseConfigured, clearAuthStorage } from '@/lib/supabase';
 import Link from 'next/link';
-import { Shield, LogOut, ExternalLink, Clock } from 'lucide-react';
+import { Shield, LogOut, ExternalLink, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
@@ -14,29 +14,35 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     const router = useRouter();
     const [authenticated, setAuthenticated] = useState<boolean | null>(null);
     const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const hasVerifiedRef = useRef(false);
+    const loggedOutRef = useRef(false);
 
-    const handleLogout = useCallback(async (isAuto = false) => {
-        if (typeof window !== 'undefined') {
-            sessionStorage.removeItem('shaids_admin_session');
-        }
-        setAuthenticated(false);
+    const revokeSessionNow = useCallback(() => {
+        if (loggedOutRef.current) return;
+        loggedOutRef.current = true;
+        clearAuthStorage();
         if (supabase) {
-            await supabase.auth.signOut().catch(() => {});
+            void supabase.auth.signOut({ scope: 'global' }).catch(() => {});
         }
+    }, []);
+
+    const handleLogout = useCallback((isAuto = false) => {
+        revokeSessionNow();
+        setAuthenticated(false);
         if (isAuto) {
-            toast.warning('Logged out due to inactivity');
+            toast.warning('Session expired — please sign in again');
         } else {
-            toast.info('Logged out successfully');
+            toast.info('Signed out');
         }
         router.replace('/admin/login');
-    }, [router]);
+    }, [revokeSessionNow, router]);
 
     const resetTimer = useCallback(() => {
         if (timeoutRef.current) {
             clearTimeout(timeoutRef.current);
         }
         timeoutRef.current = setTimeout(() => {
-            void handleLogout(true);
+            handleLogout(true);
         }, INACTIVITY_TIMEOUT_MS);
     }, [handleLogout]);
 
@@ -47,20 +53,28 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             let isUserAuthenticated = false;
 
             if (isSupabaseConfigured && supabase) {
-                // Always verify live user session against Supabase Auth server (never trust sessionStorage alone).
+                // Hard JWT verification: verify token isn't expired AND validate live against Supabase Auth server.
                 try {
-                    const userPromise = supabase.auth.getUser().catch(() => ({ data: { user: null }, error: null }));
-                    const timeoutPromise = new Promise<{ data: { user: null }; error: null }>((resolve) =>
-                        setTimeout(() => resolve({ data: { user: null }, error: null }), 5000)
-                    );
-                    const res = await Promise.race([userPromise, timeoutPromise]);
-                    if (res?.data?.user && !res.error) {
+                    const [{ data: sessionData }, userRes] = await Promise.all([
+                        supabase.auth.getSession().catch(() => ({ data: { session: null } })),
+                        Promise.race([
+                            supabase.auth.getUser().catch(() => ({ data: { user: null }, error: null })),
+                            new Promise<{ data: { user: null }; error: null }>((resolve) =>
+                                setTimeout(() => resolve({ data: { user: null }, error: null }), 5000)
+                            ),
+                        ]),
+                    ]);
+                    const expiresAtMs = (sessionData?.session?.expires_at ?? 0) * 1000;
+                    const isTokenFresh = expiresAtMs > Date.now();
+                    if (isTokenFresh && userRes?.data?.user && !userRes.error) {
                         isUserAuthenticated = true;
                     } else {
-                        sessionStorage.removeItem('shaids_admin_session');
+                        clearAuthStorage();
+                        void supabase.auth.signOut({ scope: 'global' }).catch(() => {});
                     }
                 } catch (err) {
                     console.warn('Supabase auth user verification failed:', err);
+                    clearAuthStorage();
                 }
             } else if (process.env.NODE_ENV !== 'production') {
                 // Local dev demo mode fallback when Supabase env vars are absent
@@ -72,12 +86,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                             isUserAuthenticated = true;
                         }
                     } catch {
-                        sessionStorage.removeItem('shaids_admin_session');
+                        clearAuthStorage();
                     }
                 }
             }
 
             if (cancelled) return;
+            if (isUserAuthenticated) {
+                hasVerifiedRef.current = true;
+                loggedOutRef.current = false;
+            }
             setAuthenticated(isUserAuthenticated);
             if (!isUserAuthenticated) {
                 router.replace('/admin/login');
@@ -93,17 +111,34 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 const active = Boolean(session?.user);
                 setAuthenticated(active);
                 if (!active) {
-                    sessionStorage.removeItem('shaids_admin_session');
+                    clearAuthStorage();
                     router.replace('/admin/login');
                 }
             });
         }
 
+        // Immediate logout when closing tab / reloading / leaving domain
+        const handlePageHide = () => {
+            if (hasVerifiedRef.current) {
+                revokeSessionNow();
+            }
+        };
+        window.addEventListener('pagehide', handlePageHide);
+
         return () => {
             cancelled = true;
+            window.removeEventListener('pagehide', handlePageHide);
             authListener?.data.subscription.unsubscribe();
+            // Immediate logout on in-app navigation away from /admin (e.g. clicking navbar or Back)
+            if (
+                hasVerifiedRef.current &&
+                typeof window !== 'undefined' &&
+                !window.location.pathname.startsWith('/admin')
+            ) {
+                revokeSessionNow();
+            }
         };
-    }, [router]);
+    }, [revokeSessionNow, router]);
 
     useEffect(() => {
         if (authenticated === true) {
@@ -154,7 +189,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                                 {isSupabaseConfigured ? 'Connected to Supabase DB' : 'Local Storage Mode'}
                             </span>
                             <span className="flex items-center gap-1 text-[11px] text-muted-foreground font-medium bg-black/5 dark:bg-white/5 px-2.5 py-1 rounded-full border border-black/5 dark:border-white/5">
-                                <Clock size={12} className="text-amber-600 dark:text-amber-400" aria-hidden="true" /> Auto logout: 3m inactivity
+                                <Lock size={12} className="text-amber-600 dark:text-amber-400" aria-hidden="true" /> Hard JWT · Auto-logout on leave
                             </span>
                         </div>
                     </div>
