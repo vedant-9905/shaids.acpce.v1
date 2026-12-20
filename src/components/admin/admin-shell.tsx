@@ -4,7 +4,7 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase, isSupabaseConfigured, clearAuthStorage } from '@/lib/supabase';
 import Link from 'next/link';
-import { Shield, LogOut, ExternalLink, Lock } from 'lucide-react';
+import { Shield, LogOut, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
@@ -186,15 +186,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                             </div>
                             <span className="truncate">SHAIDS <span className="text-primary">Admin Panel</span></span>
                         </Link>
-
-                        <div className="hidden md:flex items-center gap-3 ml-2">
-                            <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-bold uppercase tracking-wider text-[10px]">
-                                {isSupabaseConfigured ? 'Connected to Supabase DB' : 'Local Storage Mode'}
-                            </span>
-                            <span className="flex items-center gap-1 text-[11px] text-muted-foreground font-medium bg-black/5 dark:bg-white/5 px-2.5 py-1 rounded-full border border-black/5 dark:border-white/5">
-                                <Lock size={12} className="text-amber-600 dark:text-amber-400" aria-hidden="true" /> Hard JWT · Auto-logout on leave
-                            </span>
-                        </div>
                     </div>
 
                     <div className="flex items-center gap-2 sm:gap-3 shrink-0">
