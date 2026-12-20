@@ -319,3 +319,23 @@ INSERT INTO public.fest_galleries (id, gallery) VALUES
 ('kurukshetra', ARRAY[]::TEXT[]),
 ('rhythms', ARRAY[]::TEXT[])
 ON CONFLICT (id) DO NOTHING;
+
+-- ==========================================================
+-- ONE-TIME ADMIN INVITES (SERVER SERVICE-ROLE ONLY)
+-- RLS enabled with zero public policies so client keys cannot list tokens.
+-- ==========================================================
+
+CREATE TABLE IF NOT EXISTS public.admin_invites (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    token_hash TEXT UNIQUE NOT NULL,
+    invited_email TEXT NOT NULL,
+    invited_name TEXT,
+    created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+    created_by_email TEXT,
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_at TIMESTAMPTZ,
+    consumed_user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.admin_invites ENABLE ROW LEVEL SECURITY;

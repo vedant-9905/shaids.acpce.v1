@@ -1,0 +1,177 @@
+import {
+    checkRateLimit,
+    generateInviteToken,
+    getClientIp,
+    getSupabaseAdmin,
+    hashInviteToken,
+    noStoreJson,
+    verifyAdminBearer,
+} from '@/lib/supabase-admin';
+import { SITE_URL } from '@/lib/seo';
+import { isValidUUID } from '@/lib/supabase';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const EMAIL_REGEX = /^[^\s@<>()[\]\\.,;:\s@"]+@[^\s@<>()[\]\\.,;:\s@"]+\.[^\s@<>()[\]\\.,;:\s@"]{2,}$/;
+
+function isMissingInviteTableError(msg?: string): boolean {
+    if (!msg) return false;
+    return msg.includes('admin_invites') && (msg.includes('does not exist') || msg.includes('schema cache'));
+}
+
+export async function GET(request: Request) {
+    const caller = await verifyAdminBearer(request);
+    if (!caller.ok) {
+        return noStoreJson({ error: caller.error }, caller.status);
+    }
+
+    if (!caller.serviceReady) {
+        return noStoreJson({ configured: false, tableReady: false, invites: [] });
+    }
+
+    const supabaseAdmin = getSupabaseAdmin();
+    const { data, error } = await supabaseAdmin
+        .from('admin_invites')
+        .select('id, invited_email, invited_name, expires_at, used_at, created_at, created_by_email')
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+    if (error) {
+        if (isMissingInviteTableError(error.message)) {
+            return noStoreJson({ configured: true, tableReady: false, invites: [] });
+        }
+        return noStoreJson({ error: 'Unable to load invites.' }, 500);
+    }
+
+    return noStoreJson({
+        configured: true,
+        tableReady: true,
+        invites: data ?? [],
+    });
+}
+
+export async function POST(request: Request) {
+    const caller = await verifyAdminBearer(request);
+    if (!caller.ok) {
+        return noStoreJson({ error: caller.error }, caller.status);
+    }
+
+    if (!caller.serviceReady) {
+        return noStoreJson(
+            { error: 'Set SUPABASE_SERVICE_ROLE_KEY in server environment variables first.' },
+            503
+        );
+    }
+
+    const ip = getClientIp(request);
+    if (!checkRateLimit(`create-invite:${caller.user.id}:${ip}`, 25, 10 * 60 * 1000)) {
+        return noStoreJson({ error: 'Too many invite requests. Try again shortly.' }, 429);
+    }
+
+    let body: unknown;
+    try {
+        body = await request.json();
+    } catch {
+        return noStoreJson({ error: 'Invalid JSON request body.' }, 400);
+    }
+
+    if (!body || typeof body !== 'object') {
+        return noStoreJson({ error: 'Invalid invite payload.' }, 400);
+    }
+
+    const payload = body as Record<string, unknown>;
+    const rawEmail = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';
+    const rawName = typeof payload.displayName === 'string' ? payload.displayName.trim() : '';
+    const rawHours = typeof payload.expiresInHours === 'number' ? payload.expiresInHours : 24;
+
+    if (!rawEmail || rawEmail.length > 160 || !EMAIL_REGEX.test(rawEmail)) {
+        return noStoreJson({ error: 'Please enter a valid target email address.' }, 400);
+    }
+
+    if (rawName.length > 80) {
+        return noStoreJson({ error: 'Name must be 80 characters or fewer.' }, 400);
+    }
+
+    const expiresInHours = Math.min(168, Math.max(1, Math.round(rawHours)));
+    const expiresAt = new Date(Date.now() + expiresInHours * 60 * 60 * 1000).toISOString();
+
+    const rawToken = generateInviteToken();
+    const tokenHash = hashInviteToken(rawToken);
+    const supabaseAdmin = getSupabaseAdmin();
+
+    // Remove previous unconsumed invites for this same email so only one active link exists per person
+    await supabaseAdmin
+        .from('admin_invites')
+        .delete()
+        .eq('invited_email', rawEmail)
+        .is('used_at', null);
+
+    const { data, error } = await supabaseAdmin
+        .from('admin_invites')
+        .insert({
+            token_hash: tokenHash,
+            invited_email: rawEmail,
+            invited_name: rawName || null,
+            created_by: caller.user.id,
+            created_by_email: caller.user.email || null,
+            expires_at: expiresAt,
+        })
+        .select('id, invited_email, invited_name, expires_at, created_at')
+        .single();
+
+    if (error || !data) {
+        if (isMissingInviteTableError(error?.message)) {
+            return noStoreJson(
+                { error: 'The public.admin_invites table is not created in Supabase yet.' },
+                503
+            );
+        }
+        return noStoreJson({ error: 'Failed to create invite link.' }, 500);
+    }
+
+    const inviteUrl = `${SITE_URL}/admin/invite?token=${encodeURIComponent(rawToken)}`;
+
+    return noStoreJson(
+        {
+            invite: data,
+            inviteUrl,
+        },
+        201
+    );
+}
+
+export async function DELETE(request: Request) {
+    const caller = await verifyAdminBearer(request);
+    if (!caller.ok) {
+        return noStoreJson({ error: caller.error }, caller.status);
+    }
+
+    if (!caller.serviceReady) {
+        return noStoreJson({ error: 'Server service role key missing.' }, 503);
+    }
+
+    let body: unknown;
+    try {
+        body = await request.json();
+    } catch {
+        return noStoreJson({ error: 'Invalid JSON request body.' }, 400);
+    }
+
+    const id = body && typeof body === 'object' ? (body as Record<string, unknown>).id : undefined;
+    if (typeof id !== 'string' || !isValidUUID(id)) {
+        return noStoreJson({ error: 'Invalid invite ID.' }, 400);
+    }
+
+    const supabaseAdmin = getSupabaseAdmin();
+    const { error } = await supabaseAdmin
+        .from('admin_invites')
+        .delete()
+        .eq('id', id);
+
+    if (error) {
+        return noStoreJson({ error: 'Unable to revoke invite.' }, 500);
+    }
+
+    return noStoreJson({ success: true });
+}

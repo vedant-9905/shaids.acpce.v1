@@ -11,9 +11,10 @@ import { sanitizeSafeUrl, buildCommitteeYears } from '@/lib/utils';
 import { useCurrentAcademicYear } from '@/lib/use-academic-year';
 import { AdminModal } from '@/components/admin/admin-modal';
 import { AdminShell } from '@/components/admin/admin-shell';
+import { AdminInvitesPanel } from '@/components/admin/admin-invites-panel';
 import {
     Calendar, Users, GraduationCap, FileText, Plus, Trash2, Edit3, X, Sparkles, Info,
-    Image as ImageIcon, Award, Trophy, Upload, Save, Star, ChevronUp, ChevronDown, GripVertical
+    Image as ImageIcon, Award, Trophy, Upload, Save, Star, ChevronUp, ChevronDown, GripVertical, UserPlus
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
@@ -37,7 +38,7 @@ function AdminDashboardContent() {
 
     const [uploading, setUploading] = useState(false);
     const [saving, setSaving] = useState(false);
-    const [activeTab, setActiveTab] = useState<'overview' | 'events' | 'fests' | 'achievements' | 'team' | 'staff' | 'resources'>('overview');
+    const [activeTab, setActiveTab] = useState<'overview' | 'events' | 'fests' | 'achievements' | 'team' | 'staff' | 'resources' | 'invites'>('overview');
     const [teamYearFilter, setTeamYearFilter] = useState<string>('all');
 
     // Home Config Local Form State
@@ -697,6 +698,15 @@ function AdminDashboardContent() {
                     className={`flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold transition-all ${activeTab === 'resources' ? 'bg-primary text-primary-foreground shadow-lg' : 'text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/5'}`}
                 >
                     <FileText size={15} aria-hidden="true" /> Resources ({resources.length})
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'invites'}
+                    onClick={() => setActiveTab('invites')}
+                    className={`flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold transition-all ${activeTab === 'invites' ? 'bg-primary text-primary-foreground shadow-lg' : 'text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/5'}`}
+                >
+                    <UserPlus size={15} aria-hidden="true" /> Admin Invites
                 </button>
             </div>
 
@@ -1672,6 +1682,9 @@ function AdminDashboardContent() {
                     )}
                 </div>
             )}
+
+            {/* TAB 8: PRIVATE ADMIN INVITES */}
+            {activeTab === 'invites' && <AdminInvitesPanel />}
 
             {/* DETAILED EVENT MODAL WITH ALL FIELDS + BANNER & MULTI-PHOTO UPLOADER */}
             <AdminModal
