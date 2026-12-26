@@ -108,8 +108,14 @@ function AdminInviteAcceptInner() {
             toast.error('Please enter your full name (2–80 characters).');
             return;
         }
-        if (password.length < 12) {
-            toast.error('Choose a strong password of at least 12 characters.');
+        if (
+            password.length < 8 ||
+            !/[A-Z]/.test(password) ||
+            !/[a-z]/.test(password) ||
+            !/\d/.test(password) ||
+            !/[^A-Za-z0-9\s]/.test(password)
+        ) {
+            toast.error('Use 8+ chars with uppercase, lowercase, number, and symbol.');
             return;
         }
         if (password !== confirmPassword) {
@@ -147,7 +153,11 @@ function AdminInviteAcceptInner() {
         }
     };
 
-    const passwordLongEnough = password.length >= 12;
+    const hasMinLength = password.length >= 8;
+    const hasUpper = /[A-Z]/.test(password);
+    const hasLower = /[a-z]/.test(password);
+    const hasNumber = /\d/.test(password);
+    const hasSymbol = /[^A-Za-z0-9\s]/.test(password);
     const passwordsMatch = Boolean(password) && password === confirmPassword;
 
     return (
@@ -259,10 +269,10 @@ function AdminInviteAcceptInner() {
                                         id="invite-password"
                                         type={showPassword ? 'text' : 'password'}
                                         required
-                                        minLength={12}
+                                        minLength={8}
                                         maxLength={128}
                                         autoComplete="new-password"
-                                        placeholder="Minimum 12 characters"
+                                        placeholder="Min 8 chars (A-z, 0-9, symbol)"
                                         value={password}
                                         onChange={(e) => setPassword(e.target.value)}
                                         className="w-full pl-11 pr-12 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:border-primary transition-colors"
@@ -288,7 +298,7 @@ function AdminInviteAcceptInner() {
                                         id="invite-confirm"
                                         type={showPassword ? 'text' : 'password'}
                                         required
-                                        minLength={12}
+                                        minLength={8}
                                         maxLength={128}
                                         autoComplete="new-password"
                                         placeholder="Re-enter password"
@@ -300,12 +310,21 @@ function AdminInviteAcceptInner() {
                             </div>
 
                             <div className="flex flex-wrap gap-2 text-[11px] pt-1">
-                                <span className={`px-2.5 py-1 rounded-full border ${passwordLongEnough ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400' : 'bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10 text-muted-foreground'}`}>
-                                    12+ characters
-                                </span>
-                                <span className={`px-2.5 py-1 rounded-full border ${passwordsMatch ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400' : 'bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10 text-muted-foreground'}`}>
-                                    Passwords match
-                                </span>
+                                {[
+                                    { label: '8+ chars', ok: hasMinLength },
+                                    { label: 'Uppercase', ok: hasUpper },
+                                    { label: 'Lowercase', ok: hasLower },
+                                    { label: 'Number', ok: hasNumber },
+                                    { label: 'Symbol', ok: hasSymbol },
+                                    { label: 'Match', ok: passwordsMatch },
+                                ].map((rule) => (
+                                    <span
+                                        key={rule.label}
+                                        className={`px-2.5 py-1 rounded-full border ${rule.ok ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400' : 'bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10 text-muted-foreground'}`}
+                                    >
+                                        {rule.label}
+                                    </span>
+                                ))}
                             </div>
 
                             <Button

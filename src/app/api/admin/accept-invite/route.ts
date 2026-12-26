@@ -18,24 +18,45 @@ const COMMON_WEAK_PASSWORDS = new Set([
     '123456789012',
     'password1234',
     'password12345',
+    'password@1',
+    'password@123',
     'admin1234567',
+    'admin@123',
+    'admin@1234',
     'qwertyuiop12',
     'qwerty123456',
+    'qwerty@123',
     'letmein12345',
     'welcome12345',
+    'welcome@1',
+    'welcome@123',
     'shaids123456',
+    'shaids@123',
     'acpce1234567',
+    'acpce@123',
 ]);
 
 function validatePasswordPolicy(password: string, email: string, name: string): string | null {
-    if (password.length < 12) {
-        return 'Password must be at least 12 characters long.';
+    if (password.length < 8) {
+        return 'Password must be at least 8 characters long.';
     }
     if (password.length > 128) {
         return 'Password must be 128 characters or fewer.';
     }
     if (!password.trim()) {
         return 'Password cannot be empty whitespace.';
+    }
+    if (!/[A-Z]/.test(password)) {
+        return 'Password must include at least one uppercase letter.';
+    }
+    if (!/[a-z]/.test(password)) {
+        return 'Password must include at least one lowercase letter.';
+    }
+    if (!/\d/.test(password)) {
+        return 'Password must include at least one number.';
+    }
+    if (!/[^A-Za-z0-9\s]/.test(password)) {
+        return 'Password must include at least one symbol.';
     }
     const lower = password.toLowerCase();
     if (COMMON_WEAK_PASSWORDS.has(lower) || /^(.)\1+$/.test(password)) {
