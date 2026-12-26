@@ -212,10 +212,6 @@ function AdminInviteAcceptInner() {
 
                     {inviteState.status === 'valid' && (
                         <form onSubmit={handleSubmit} className="space-y-4">
-                            <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed">
-                                Your password is stored hashed in Supabase Auth — never visible to the Superadmin or any team member.
-                            </div>
-
                             <div className="space-y-1.5">
                                 <label htmlFor="invite-email" className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
                                     Locked Email Address
