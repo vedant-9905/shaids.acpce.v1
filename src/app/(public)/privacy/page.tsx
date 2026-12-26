@@ -58,9 +58,12 @@ export default function PrivacyPage() {
                 <h2>4. Admin Panel</h2>
                 <p>
                     Access to the administrative dashboard at <code>/admin</code> is restricted to authorized personnel of
-                    the SHAIDS department. Authentication is verified against Supabase Auth (<code>getUser()</code>) with
-                    browser <code>sessionStorage</code> cleared automatically when the tab closes or after 3 minutes
-                    of inactivity. Raster media uploads (JPG, PNG, WebP, GIF) are compressed client-side prior to storage.
+                    the SHAIDS department. Authentication uses ephemeral <code>sessionStorage</code> tokens verified against
+                    Supabase Auth (<code>getUser()</code>, plus TOTP 2FA when enrolled) and is revoked immediately upon
+                    sign-out, leaving <code>/admin</code>, closing the tab, or after 3 minutes of inactivity. New admins
+                    onboard privately via email-locked, single-use invite links (SHA-256 hashed server-side and delivered
+                    over SMTP). Raster media uploads (JPG, PNG, WebP, GIF) are magic-byte verified and compressed client-side
+                    prior to storage.
                 </p>
 
                 <h2>5. Third-Party Services</h2>

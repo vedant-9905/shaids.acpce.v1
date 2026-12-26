@@ -2,7 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { AboutNavigationTabs } from '@/components/ui/about-navigation-tabs';
 import { AboutBannerHeading } from '@/components/ui/about-banner-heading';
-import { SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/seo';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
     title: {
@@ -13,7 +13,6 @@ export const metadata: Metadata = {
     openGraph: {
         title: 'About Department | SHAIDS ACPCE',
         description: 'Empowering students through academic excellence, innovation, and industry leadership in AI & DS at ACPCE Navi Mumbai.',
-        url: `${SITE_URL}/about/overview`,
         siteName: 'SHAIDS ACPCE',
         locale: 'en_US',
         type: 'website',

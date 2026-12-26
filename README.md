@@ -51,7 +51,8 @@ SHAIDS is a full-stack, real-time web platform that serves as the official digit
 | **Animations** | Framer Motion `14.0.0` (with `MotionConfig reducedMotion="user"`) |
 | **Database & Auth** | Supabase (`@supabase/supabase-js` PostgreSQL + Auth) |
 | **Media Storage** | Supabase Storage (`shaids-assets` bucket) + client-side Canvas WebP/JPEG compression |
-| **Real-Time Sync** | Supabase Realtime (`postgres_changes`), `BroadcastChannel`, `localStorage` signal & cache |
+| **Email Delivery** | `nodemailer` (Gmail SMTP / custom SMTP for one-time admin invites) |
+| **Real-Time Sync** | Supabase Realtime (`postgres_changes`), `BroadcastChannel`, `localStorage` signal & cache, `60s` ISR |
 | **Icons & Alerts** | `lucide-react`, `sonner` |
 | **Dates & Theme** | `date-fns`, `next-themes` (`dark` default + system) |
 | **Telemetry** | `@vercel/speed-insights` |
@@ -63,6 +64,7 @@ SHAIDS is a full-stack, real-time web platform that serves as the official digit
 ```text
 shaids-website-v1.0/
 ├── public/
+│   ├── .well-known/security.txt  # RFC 9116 vulnerability disclosure contact
 │   ├── images/                   # shaids-logo.png, acpce-logo-v2.png, principal.png, hod.png
 │   └── manifest.json             # PWA Web App Manifest
 ├── src/
@@ -73,26 +75,30 @@ shaids-website-v1.0/
 │   │   │   │   ├── overview/
 │   │   │   │   ├── messages/
 │   │   │   │   └── achievements/ # Index + /highlights, /nptel, /projects
-│   │   │   ├── events/           # Events + [id] detail + /fests/(vectors|kurukshetra|rhythms)
-│   │   │   ├── resources/        # Resources catalog + [id] detail
-│   │   │   ├── team/             # Student committee + [id] & individual/[id] profiles
-│   │   │   ├── staff/            # Faculty directory + [id] profile
+│   │   │   ├── events/           # Events (ISR) + [id] detail + /fests/(vectors|kurukshetra|rhythms)
+│   │   │   ├── resources/        # Resources catalog (ISR) + [id] detail
+│   │   │   ├── team/             # Student committee (ISR) + [id] & individual/[id] profiles
+│   │   │   ├── staff/            # Faculty directory (ISR) + [id] profile
 │   │   │   ├── privacy/          # Privacy Policy page
 │   │   │   └── terms/            # Terms of Use page
-│   │   ├── admin/                # Admin dashboard (login + protected CMS)
+│   │   ├── admin/                # Admin dashboard (login, invite onboarding & protected CMS)
 │   │   │   ├── layout.tsx        # noindex/nofollow metadata wrapper
-│   │   │   ├── login/page.tsx
-│   │   │   └── page.tsx
+│   │   │   ├── invite/page.tsx   # Email-locked one-time admin onboarding form
+│   │   │   ├── login/page.tsx    # Hard JWT sign-in + optional TOTP 2FA (AAL2)
+│   │   │   └── page.tsx          # 8-tab CMS dashboard
+│   │   ├── api/admin/            # Server-only route handlers (no-store, Bearer JWT / rate-limited)
+│   │   │   ├── invites/route.ts
+│   │   │   └── accept-invite/route.ts
 │   │   ├── error.tsx             # Route-level error boundary
 │   │   ├── global-error.tsx      # Root error boundary
 │   │   ├── not-found.tsx         # 404 fallback page
 │   │   ├── globals.css           # Design system & marquee keyframes
 │   │   ├── layout.tsx            # Root layout, JSON-LD EducationalOrganization, providers
 │   │   ├── robots.ts             # SEO robots.txt generation
-│   │   └── sitemap.ts            # SEO sitemap.xml generation
+│   │   └── sitemap.ts            # Dynamic SEO sitemap.xml (static + live Supabase IDs)
 │   ├── components/
-│   │   ├── admin/                # AdminShell (auth guard + 3m inactivity logout), AdminModal
-│   │   ├── client-views/         # 19 client page views & fest/detail templates
+│   │   ├── admin/                # AdminShell, AdminModal, AdminInvitesPanel
+│   │   ├── client-views/         # Client page views & fest/detail templates
 │   │   ├── events/               # EventCard
 │   │   ├── home/                 # Hero, About, FeatureShowcase
 │   │   ├── providers/            # MotionProvider
@@ -106,12 +112,16 @@ shaids-website-v1.0/
 │   ├── context/
 │   │   └── content-context.tsx   # ContentProvider (state, 12-table sync, CRUD, cache)
 │   └── lib/
+│       ├── content-types.ts      # Shared TypeScript interfaces, mappers & defaults
+│       ├── mailer.ts             # Server-only SMTP helper for admin invite emails
 │       ├── seo.ts                # Canonical URL, OpenGraph, and Twitter metadata builder
-│       ├── supabase.ts           # Supabase client, client image compression, media upload/delete
-│       ├── supabase-schema.sql   # Complete database DDL & hardened RLS policies (321 lines)
+│       ├── supabase.ts           # Ephemeral Auth client, magic-byte check, image compression & GC
+│       ├── supabase-admin.ts     # Server-only service-role client, token hashing, rate limit & JSON guards
+│       ├── supabase-server.ts    # Read-only ISR Supabase REST fetchers for Server Components & sitemap
+│       ├── supabase-schema.sql   # Complete database DDL & hardened RLS policies
 │       ├── use-academic-year.ts  # Hydration-safe automatic June academic-year cycle hook
 │       ├── use-dialog.ts         # Accessible Escape, scroll-lock & Tab focus-trap hook
-│       └── utils.ts              # cn(), sanitizeSafeUrl(), buildSafeMailto(), academic year helpers
+│       └── utils.ts              # cn(), isValidEmail(), sanitizeSafeUrl(), buildSafeMailto(), year helpers
 ├── next.config.ts                # Security headers (CSP/HSTS/XFO), image remote patterns & formats
 └── tsconfig.json
 ```
@@ -182,15 +192,18 @@ shaids-website-v1.0/
 | `/staff/[id]` | Dynamic | Enlarged faculty profile (`max-w-6xl`) with bio, qualification, expertise & email |
 | `/privacy` | Static | Website Privacy Policy |
 | `/terms` | Static | Website Terms of Use |
-| `/admin` | Protected | Admin CMS dashboard (Supabase `getUser()` Auth + 3m inactivity timeout) |
-| `/admin/login` | Static | Admin sign-in screen (with dev-only local fallback when DB unconfigured) |
-| `/robots.txt`, `/sitemap.xml` | Metadata | Generated crawler rules & sitemap |
+| `/admin` | Protected | Admin CMS dashboard (ephemeral hard JWT, optional TOTP `AAL2`, immediate logout on leave) |
+| `/admin/login` | Static | Admin sign-in screen with rate-limit cooldown & TOTP 2FA challenge |
+| `/admin/invite` | Static | Email-locked single-use onboarding form (`?token=...`) |
+| `/api/admin/invites` | Dynamic | Authenticated invite link management (`GET`/`POST`/`DELETE`) + SMTP delivery |
+| `/api/admin/accept-invite` | Dynamic | Rate-limited atomic single-use invite redemption (`GET`/`POST`) |
+| `/robots.txt`, `/sitemap.xml` | Metadata | Generated crawler rules & dynamic sitemap (static + live Supabase records) |
 
 ---
 
 ## Database Schema
 
-12 Supabase PostgreSQL tables with Row-Level Security enabled (public read `SELECT`, authenticated-only `INSERT`/`UPDATE`/`DELETE` via `auth.role() = 'authenticated'`):
+12 public Supabase PostgreSQL tables with Row-Level Security enabled (public read `SELECT`, authenticated-only `INSERT`/`UPDATE`/`DELETE` via `auth.role() = 'authenticated'`), plus 1 private server-only table (`admin_invites` with RLS enabled and zero public policies):
 
 | Table | Purpose | Key Columns |
 |---|---|---|
@@ -206,6 +219,7 @@ shaids-website-v1.0/
 | `toppers` | Academic rank holders | `sem_type` (`Odd`/`Even`), `year_batch` (`SE`/`TE`/`BE`), `rank`, `name`, `sgpa` |
 | `domain_awards` | Domain excellence awards | `title`, `recipient`, `domain` |
 | `home_config` | Homepage configuration | `image_events`, `image_team`, `image_resources`, `image_staff`, text defaults |
+| `admin_invites` | One-time invite hashes (service-role only) | `token_hash`, `invited_email`, `invited_name`, `expires_at`, `used_at`, `consumed_user_id` |
 
 ---
 
@@ -213,10 +227,11 @@ shaids-website-v1.0/
 
 `ContentProvider` uses a **multi-tier sync architecture**:
 
-1. **Instant `localStorage` Hydration (`shaids_content_cache_v2`)** – Renders cached content immediately on return visits before network sync finishes.
-2. **Supabase Realtime (`postgres_changes`)** – Subscribes to live table changes, applies immediate in-memory patches, and runs a `150ms`-debounced single-table revalidation.
-3. **Cross-Tab `BroadcastChannel` + `storage` Fallback** – Syncs Admin saves and deletes across open tabs on the same browser instantly.
-4. **Visible-Tab Adaptive Polling** – `15s`-throttled revalidation on `focus`/`online`/visibility restore plus a `30s` polling interval that runs only while the tab is visible.
+1. **Server-Side ISR Hydration (`revalidate = 60`)** – Public directory routes (`/events`, `/team`, `/staff`, `/resources`, `/about/achievements/*`) pre-fetch live Supabase records on the server for instant visible HTML and search indexing.
+2. **Instant `localStorage` Hydration (`shaids_content_cache_v2`)** – Renders cached content immediately on return visits before network sync finishes.
+3. **Supabase Realtime (`postgres_changes`)** – Subscribes to live table changes, applies immediate in-memory patches, and runs a `150ms`-debounced single-table revalidation.
+4. **Cross-Tab `BroadcastChannel` + `storage` Fallback** – Syncs Admin saves and deletes across open tabs on the same browser instantly.
+5. **Visible-Tab Adaptive Polling** – `15s`/`30s` polling inside `/admin`, and conservative `2m`/`5m` polling on public visitor tabs to minimize Supabase egress and battery usage.
 
 ### Ordering System
 Team and faculty display order is persisted by sequentially updating `created_at` timestamps across batch upserts (drag-and-drop and Up/Down buttons in `/admin`) and sorting ascending by `created_at`.
@@ -225,9 +240,10 @@ Team and faculty display order is persisted by sequentially updating `created_at
 
 ## Admin Dashboard
 
-Accessible at `/admin` (authenticated via Supabase Auth in `AdminShell` with a 3-minute inactivity auto-logout):
+Accessible at `/admin` (ephemeral `sessionStorage` hard JWT, `autoRefreshToken: false`, server-verified `getUser()`, enrolled TOTP `aal2` MFA enforcement, immediate logout on leaving `/admin` or closing the tab, plus a 3-minute inactivity fallback):
 
-- **7 Management Tabs:** `Overview & Home Gallery`, `Events`, `College Fests & Sub-Events`, `Achievements & Projects`, `Student Committee`, `Faculty`, `Resources`
+- **8 Management Tabs:** `Overview & Home Gallery`, `Events`, `College Fests & Sub-Events`, `Achievements & Projects`, `Student Committee`, `Faculty`, `Resources`, `Admin Invites`
+- **Private Admin Invites (`AdminInvitesPanel`):** Generates SHA-256-hashed, email-locked single-use links sent via SMTP so new admins choose their own private passwords (`8+` chars with uppercase, lowercase, number, and symbol) without enabling public signups.
 - **Client-Side Image Compression (`compressImageFile`):** Automatically caps raster uploads at `1600px` max dimension and converts to WebP (`0.82` quality, JPEG `0.84` fallback) before upload, never inflating files larger than the original.
 - **Built-In Rectangular Box Image Cropper (`ImageCropperModal`):** Drag-and-resize selection box with 8 handles, `Free` custom aspect ratio + `1:1`, `4:3`, `16:9`, and `3:4` presets, 90° rotation, and WebP/JPEG export.
 - **Automatic Storage Garbage Collection (`deleteMediaFile`):** Deletes replaced or removed `shaids-assets` files from Supabase Storage once database persistence succeeds.
@@ -264,7 +280,7 @@ Accessible at `/admin` (authenticated via Supabase Auth in `AdminShell` with a 3
 | Optimization | Implementation |
 |---|---|
 | **Client Image Compression** | Automatic `1600px` WebP/JPEG downscaling before Supabase Storage upload |
-| **Smart Polling & Revalidation** | Visible-only `30s` polling, `15s` focus throttle, and `150ms` single-table Realtime refresh |
+| **Smart Polling & Revalidation** | `60s` ISR SSR pre-fetch + `2m`/`5m` public polling (`15s`/`30s` in `/admin`) + `150ms` single-table Realtime refresh |
 | **Zero-Flash Hydration** | `localStorage` snapshot cache + `synced` loading guard on `[id]` detail pages |
 | **Code-Splitting** | Dynamic imports (`ssr: false`) for `ImageLightbox`, `ImageCropperModal`, and `ShareModal` |
 | **React Compiler & Memoization** | `babel-plugin-react-compiler` + memoized `ContentContext` provider value |
@@ -288,11 +304,11 @@ Accessible at `/admin` (authenticated via Supabase Auth in `AdminShell` with a 3
 
 ## SEO, Security & Accessibility
 
-- **HTTP Security Headers (`next.config.ts`):** `Content-Security-Policy` (no production `unsafe-eval`, scoped to `'self'`, Supabase, Unsplash & Vercel Insights), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and `Strict-Transport-Security`.
-- **Upload & URL Sanitization:** Strict raster-only uploads (`JPG`, `PNG`, `WebP`, `GIF` <= `10 MB`; SVGs rejected via `validateUploadImageFile`), `sanitizeSafeUrl` + `buildSafeMailto` link checks, server-verified `supabase.auth.getUser()`, and `<`-escaped JSON-LD.
+- **HTTP Security Headers (`next.config.ts`):** `Content-Security-Policy` (no production `unsafe-eval`, `upgrade-insecure-requests`, scoped to `'self'`, Supabase, Unsplash & Vercel Insights), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `Strict-Transport-Security`, `poweredByHeader: false`, `productionBrowserSourceMaps: false`, and `Cache-Control: no-store, private` on `/admin/:path*` and `/api/admin/:path*`.
+- **Auth, Upload & API Hardening:** Ephemeral `sessionStorage` hard JWTs (`autoRefreshToken: false`), immediate leave/`pagehide` revocation, optional TOTP 2FA (`aal2`), same-origin + `8 KB` JSON payload guards on `/api/admin/*`, atomic single-use email-locked invites, linear-time `isValidEmail()`, raster magic-byte verification + `100 MP` pixel-bomb guard + CSPRNG UUID filenames (`JPG`, `PNG`, `WebP`, `GIF` <= `10 MB`; SVGs rejected), `sanitizeSafeUrl` + `buildSafeMailto`, `<`-escaped JSON-LD, and `/.well-known/security.txt`.
 - **JSON-LD Schema (`EducationalOrganization`)** with ACPCE parent institution and official Instagram + LinkedIn `sameAs` links.
-- **Per-Route Canonical, OpenGraph & Twitter Metadata** (`public/og-image.jpg` `1024×455` via `buildPageMetadata`, `noindex` on `/admin` & 404).
-- **Dynamic `robots.txt` & `sitemap.xml`** covering all static public routes.
+- **Dynamic Per-Record Metadata & Canonical URLs** (`buildPageMetadata` with real event/team/staff images on `[id]` pages, `noIndex` for missing UUIDs, canonical consolidation of `/team/individual/[id]` -> `/team/[id]`, `public/og-image.jpg` `1024×455` fallback, `noindex` on `/admin` & 404).
+- **Dynamic `robots.txt` & `sitemap.xml`** covering all static public routes plus live Supabase `/events/[id]`, `/team/[id]`, `/staff/[id]`, and `/resources/[id]` entries.
 - **Keyboard & Dialog Accessibility:** Skip-to-content link (`#main-content`), single `<h1>` per route (`AboutBannerHeading`), Escape/Tab focus trapping (`useDialogBehavior`), `aria-current` navigation indicators, and `prefers-reduced-motion` support.
 
 ---
@@ -309,7 +325,7 @@ Accessible at `/admin` (authenticated via Supabase Auth in `AdminShell` with a 3
 | **v1.5** | `main` | Oct 2026 | Framer Motion 14 interactive hover physics, sitemap sync |
 | **v1.6** | `main` | Oct 2026 | Network polling reduction, `ContentContext` memoization, per-route SEO metadata |
 | **v1.7** | `main` | Nov 2026 | Next.js `16.4.6` security upgrade, Vercel Speed Insights, `AdminShell` auth guard |
-| **v1.8** | `main` | Dec 2026 | Official Principal & HoD portraits/messages + Technical Secretary message; verified PEOs, PSOs & added PO 1–11; sticky Flagship Fests sidebar on `/events`; simplified `/about/achievements`; rectangular box cropper (`Free`, `1:1`, `4:3`, `16:9`, `3:4`) + full-image `FramedImage` banner framing; large `aspect-square` `/team` & `/staff` hero portraits + `max-w-6xl` detail views; `2026-27`+ committee year dropdown & upcoming state; SHAIDS `2026-27` OG image; HTTP CSP/HSTS/XFO security headers, raster `10 MB` upload guard, `getUser()` auth & hardened Supabase RLS |
+| **v1.8** | `main` | Dec 2026 | Official Principal & HoD portraits/messages + Technical Secretary message; verified PEOs, PSOs & PO 1–11; sticky Flagship Fests sidebar; rectangular box cropper + `FramedImage`; `aspect-square` `/team` & `/staff` hero portraits + unified `max-w-6xl` detail views; `2026-27`+ committee year rollover; SHAIDS `2026-27` OG image & `shaids-acpce-v1.vercel.app` SEO/dynamic sitemap/per-record metadata/ISR `60s`; COOP/CSP/HSTS/no-store headers, `/.well-known/security.txt`, magic-byte + `100 MP` upload guards, CSPRNG filenames, ephemeral hard JWTs + immediate leave logout + TOTP `aal2`, email-locked single-use SMTP admin invites, and adaptive public polling |
 
 ---
 

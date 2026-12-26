@@ -174,7 +174,7 @@ function AdminInviteAcceptInner() {
                         Admin <span className="text-gradient">Onboarding</span>
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                        Set your private SHAIDS Admin password directly with encrypted Supabase Auth.
+                        Set up your account and choose your private SHAIDS - ACPCE admin password.
                     </p>
                 </div>
 
@@ -208,7 +208,7 @@ function AdminInviteAcceptInner() {
                             </div>
                             <h2 className="text-xl font-bold text-foreground">Account Ready</h2>
                             <p className="text-xs text-muted-foreground leading-relaxed">
-                                Your password has been saved securely for <span className="font-semibold text-foreground">{inviteState.invitedEmail}</span>. No administrator can view your password.
+                                Your admin account is ready for <span className="font-semibold text-foreground">{inviteState.invitedEmail}</span>.
                             </p>
                             <div className="pt-2">
                                 <Button asChild variant="neon" className="w-full rounded-2xl h-12 text-sm font-bold gap-2">

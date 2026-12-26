@@ -14,6 +14,7 @@ import {
     type StaffMember,
     type TeamMember,
 } from '@/lib/content-types';
+import { isValidUUID } from '@/lib/supabase';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
@@ -22,6 +23,24 @@ const isServerSupabaseConfigured = Boolean(
     supabaseAnonKey &&
     supabaseUrl !== 'https://your-project-ref.supabase.co'
 );
+
+async function fetchRestJson<T>(pathAndQuery: string, revalidate = 60): Promise<T | null> {
+    if (!isServerSupabaseConfigured) return null;
+
+    try {
+        const res = await fetch(`${supabaseUrl}/rest/v1/${pathAndQuery}`, {
+            headers: {
+                apikey: supabaseAnonKey,
+                Authorization: `Bearer ${supabaseAnonKey}`,
+            },
+            next: { revalidate },
+        });
+        if (!res.ok) return null;
+        return (await res.json()) as T;
+    } catch {
+        return null;
+    }
+}
 
 /**
  * Queries a public RLS-enabled table from Next.js Server Components using ISR
@@ -33,25 +52,29 @@ async function fetchPublicRows<T>(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mapper: (row: Record<string, any>) => T
 ): Promise<T[] | null> {
-    if (!isServerSupabaseConfigured) return null;
+    const data = await fetchRestJson<unknown[]>(`${table}?select=*&order=${encodeURIComponent(order)}`);
+    return Array.isArray(data) ? data.map((r) => mapper(r as Record<string, unknown>)) : null;
+}
 
-    try {
-        const res = await fetch(
-            `${supabaseUrl}/rest/v1/${table}?select=*&order=${encodeURIComponent(order)}`,
-            {
-                headers: {
-                    apikey: supabaseAnonKey,
-                    Authorization: `Bearer ${supabaseAnonKey}`,
-                },
-                next: { revalidate: 60 },
-            }
-        );
-        if (!res.ok) return null;
-        const data = await res.json();
-        return Array.isArray(data) ? data.map(mapper) : null;
-    } catch {
-        return null;
-    }
+async function fetchPublicById<T>(
+    table: string,
+    id: string,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    mapper: (row: Record<string, any>) => T
+): Promise<T | null> {
+    if (!isValidUUID(id)) return null;
+    const data = await fetchRestJson<unknown[]>(`${table}?select=*&id=eq.${encodeURIComponent(id)}&limit=1`);
+    return Array.isArray(data) && data.length > 0 ? mapper(data[0] as Record<string, unknown>) : null;
+}
+
+export async function fetchPublicIds(
+    table: 'events' | 'team' | 'staff' | 'resources'
+): Promise<Array<{ id: string; created_at?: string }>> {
+    const data = await fetchRestJson<Array<{ id: string; created_at?: string }>>(
+        `${table}?select=id,created_at&limit=500`,
+        300
+    );
+    return Array.isArray(data) ? data.filter((r) => r?.id) : [];
 }
 
 export function fetchPublicEvents(): Promise<EventItem[] | null> {
@@ -80,4 +103,20 @@ export function fetchPublicNptel(): Promise<NptelItem[] | null> {
 
 export function fetchPublicHighlights(): Promise<HighlightItem[] | null> {
     return fetchPublicRows('highlights', 'created_at.desc', mapHighlight);
+}
+
+export function fetchPublicEventById(id: string): Promise<EventItem | null> {
+    return fetchPublicById('events', id, mapEvent);
+}
+
+export function fetchPublicTeamById(id: string): Promise<TeamMember | null> {
+    return fetchPublicById('team', id, mapTeam);
+}
+
+export function fetchPublicStaffById(id: string): Promise<StaffMember | null> {
+    return fetchPublicById('staff', id, mapStaff);
+}
+
+export function fetchPublicResourceById(id: string): Promise<ResourceItem | null> {
+    return fetchPublicById('resources', id, mapResource);
 }

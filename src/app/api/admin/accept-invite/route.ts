@@ -5,7 +5,9 @@ import {
     getSupabaseAdmin,
     hashInviteToken,
     isAdminServiceConfigured,
+    isSameOriginRequest,
     noStoreJson,
+    parseBoundedJson,
 } from '@/lib/supabase-admin';
 import { isValidEmail } from '@/lib/utils';
 
@@ -112,6 +114,10 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+    if (!isSameOriginRequest(request)) {
+        return noStoreJson({ error: 'Cross-origin request denied.' }, 403);
+    }
+
     const ip = getClientIp(request);
     if (!checkRateLimit(`accept-invite:${ip}`, 10, 10 * 60 * 1000)) {
         return noStoreJson({ error: 'Too many onboarding attempts. Please try again later.' }, 429);
@@ -121,18 +127,12 @@ export async function POST(request: NextRequest) {
         return noStoreJson({ error: 'Admin onboarding service is unavailable.' }, 503);
     }
 
-    let body: unknown;
-    try {
-        body = await request.json();
-    } catch {
-        return noStoreJson({ error: 'Invalid request body.' }, 400);
+    const parsed = await parseBoundedJson(request);
+    if (!parsed.ok) {
+        return noStoreJson({ error: parsed.error }, parsed.status);
     }
 
-    if (!body || typeof body !== 'object') {
-        return noStoreJson({ error: 'Invalid request payload.' }, 400);
-    }
-
-    const payload = body as Record<string, unknown>;
+    const payload = parsed.data;
     const token = typeof payload.token === 'string' ? payload.token.trim() : '';
     const email = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';
     const displayName = typeof payload.displayName === 'string' ? payload.displayName.trim() : '';

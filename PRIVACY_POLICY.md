@@ -32,7 +32,7 @@ All displayed profiles and media are published for academic and departmental sho
 - **Functional Browser Storage:** The platform uses browser `localStorage` and `BroadcastChannel` strictly for theme preference (`dark`/`light`/`system`), instant local content caching, and cross-tab live updates.
 - **Performance Telemetry:** The live portal uses **Vercel Speed Insights** for aggregate, anonymous Core Web Vitals performance metrics (hosted on **Vercel**).
 - **Backend Infrastructure (`Supabase`):** Departmental content, admin authentication, and compressed raster media uploads (JPG, PNG, WebP, GIF stored in `shaids-assets`) are hosted on **Supabase**. Standard infrastructure request metadata is governed by Supabase's Privacy Policy (`https://supabase.com/privacy`).
-- **Admin Sessions:** Administrative authentication at `/admin` is verified server-side via Supabase Auth (`getUser()`). Session indicators are kept in browser `sessionStorage` and automatically expire when the tab closes or after **3 minutes of inactivity**.
+- **Admin Sessions & Invites:** Administrative authentication at `/admin` is verified server-side via Supabase Auth (`getUser()`, plus TOTP 2FA `AAL2` when enrolled). Session tokens are stored ephemerally in browser `sessionStorage` without background auto-refresh, immediately revoked on logout, leaving `/admin`, closing the tab, or after **3 minutes of inactivity**. Private admin onboarding stores only SHA-256-hashed, single-use, email-locked invite tokens server-side in `admin_invites` (inaccessible to public clients) and emails links over authenticated SMTP; invited admins set passwords directly in encrypted Supabase Auth.
 
 ---
 

@@ -4,7 +4,9 @@ import {
     getClientIp,
     getSupabaseAdmin,
     hashInviteToken,
+    isSameOriginRequest,
     noStoreJson,
+    parseBoundedJson,
     verifyAdminBearer,
 } from '@/lib/supabase-admin';
 import { SITE_URL } from '@/lib/seo';
@@ -52,6 +54,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+    if (!isSameOriginRequest(request)) {
+        return noStoreJson({ error: 'Cross-origin request denied.' }, 403);
+    }
+
     const caller = await verifyAdminBearer(request);
     if (!caller.ok) {
         return noStoreJson({ error: caller.error }, caller.status);
@@ -69,18 +75,12 @@ export async function POST(request: Request) {
         return noStoreJson({ error: 'Too many invite requests. Try again shortly.' }, 429);
     }
 
-    let body: unknown;
-    try {
-        body = await request.json();
-    } catch {
-        return noStoreJson({ error: 'Invalid JSON request body.' }, 400);
+    const parsed = await parseBoundedJson(request);
+    if (!parsed.ok) {
+        return noStoreJson({ error: parsed.error }, parsed.status);
     }
 
-    if (!body || typeof body !== 'object') {
-        return noStoreJson({ error: 'Invalid invite payload.' }, 400);
-    }
-
-    const payload = body as Record<string, unknown>;
+    const payload = parsed.data;
     const rawEmail = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';
     const rawName = typeof payload.displayName === 'string' ? payload.displayName.trim() : '';
     const rawHours = typeof payload.expiresInHours === 'number' ? payload.expiresInHours : 24;
@@ -99,6 +99,15 @@ export async function POST(request: Request) {
     const rawToken = generateInviteToken();
     const tokenHash = hashInviteToken(rawToken);
     const supabaseAdmin = getSupabaseAdmin();
+
+    // Reject inviting an email that already belongs to an existing admin account
+    const { data: userList } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 200 });
+    const emailAlreadyExists = Boolean(
+        userList?.users?.some((u) => (u.email || '').trim().toLowerCase() === rawEmail)
+    );
+    if (emailAlreadyExists) {
+        return noStoreJson({ error: 'An admin account with this email already exists.' }, 409);
+    }
 
     // Remove previous unconsumed invites for this same email so only one active link exists per person
     await supabaseAdmin
@@ -150,6 +159,10 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+    if (!isSameOriginRequest(request)) {
+        return noStoreJson({ error: 'Cross-origin request denied.' }, 403);
+    }
+
     const caller = await verifyAdminBearer(request);
     if (!caller.ok) {
         return noStoreJson({ error: caller.error }, caller.status);
@@ -159,14 +172,12 @@ export async function DELETE(request: Request) {
         return noStoreJson({ error: 'Server service role key missing.' }, 503);
     }
 
-    let body: unknown;
-    try {
-        body = await request.json();
-    } catch {
-        return noStoreJson({ error: 'Invalid JSON request body.' }, 400);
+    const parsed = await parseBoundedJson(request, 2048);
+    if (!parsed.ok) {
+        return noStoreJson({ error: parsed.error }, parsed.status);
     }
 
-    const id = body && typeof body === 'object' ? (body as Record<string, unknown>).id : undefined;
+    const id = parsed.data.id;
     if (typeof id !== 'string' || !isValidUUID(id)) {
         return noStoreJson({ error: 'Invalid invite ID.' }, 400);
     }

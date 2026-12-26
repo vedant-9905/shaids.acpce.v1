@@ -54,6 +54,52 @@ export function noStoreJson<T>(data: T, status = 200): NextResponse<T> {
     });
 }
 
+/**
+ * Verifies Origin header matches the request host when present (CSRF defense-in-depth).
+ */
+export function isSameOriginRequest(request: Request): boolean {
+    const origin = request.headers.get('origin');
+    if (!origin) return true;
+    try {
+        const originHost = new URL(origin).host.toLowerCase();
+        const requestHost = (request.headers.get('x-forwarded-host') || request.headers.get('host') || '')
+            .split(',')[0]
+            ?.trim()
+            .toLowerCase();
+        if (!requestHost) return false;
+        return originHost === requestHost;
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Parses JSON request bodies strictly within a byte cap (default 8 KB) to
+ * prevent memory-exhaustion payloads on API routes.
+ */
+export async function parseBoundedJson(
+    request: Request,
+    maxBytes = 8192
+): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; status: number; error: string }> {
+    const contentLength = Number(request.headers.get('content-length') || '0');
+    if (contentLength > maxBytes) {
+        return { ok: false, status: 413, error: 'Request payload is too large.' };
+    }
+    try {
+        const text = await request.text();
+        if (!text || Buffer.byteLength(text, 'utf8') > maxBytes) {
+            return { ok: false, status: text ? 413 : 400, error: text ? 'Request payload is too large.' : 'Empty request body.' };
+        }
+        const parsed: unknown = JSON.parse(text);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            return { ok: false, status: 400, error: 'Invalid JSON request payload.' };
+        }
+        return { ok: true, data: parsed as Record<string, unknown> };
+    } catch {
+        return { ok: false, status: 400, error: 'Invalid JSON request body.' };
+    }
+}
+
 export function getClientIp(request: Request): string {
     const forwarded = request.headers.get('x-forwarded-for');
     if (forwarded) {
