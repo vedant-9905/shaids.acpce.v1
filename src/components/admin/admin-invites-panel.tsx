@@ -30,6 +30,7 @@ export function AdminInvitesPanel() {
 
     const [latestInviteUrl, setLatestInviteUrl] = useState('');
     const [latestInviteEmail, setLatestInviteEmail] = useState('');
+    const [latestEmailSent, setLatestEmailSent] = useState(false);
     const [copiedUrl, setCopiedUrl] = useState(false);
 
     const getAuthHeaders = useCallback(async (): Promise<Record<string, string> | null> => {
@@ -132,6 +133,8 @@ export function AdminInvitesPanel() {
             const json = (await res.json()) as {
                 inviteUrl?: string;
                 invite?: InviteRecord;
+                emailSent?: boolean;
+                emailError?: string;
                 error?: string;
             };
 
@@ -142,9 +145,14 @@ export function AdminInvitesPanel() {
 
             setLatestInviteUrl(json.inviteUrl);
             setLatestInviteEmail(email);
+            setLatestEmailSent(Boolean(json.emailSent));
             setTargetEmail('');
             setTargetName('');
-            toast.success(`One-time invite link created for ${email}`);
+            if (json.emailSent) {
+                toast.success(`Invite emailed to ${email}`);
+            } else {
+                toast.warning(json.emailError ? `Link created, email skipped: ${json.emailError}` : `One-time invite link created for ${email}`);
+            }
             void refreshInvites();
         } catch {
             toast.error('Network error creating invite');
@@ -267,7 +275,7 @@ export function AdminInvitesPanel() {
                             className="flex-1 rounded-xl min-h-[44px] text-xs font-bold gap-1.5"
                         >
                             <Link2 size={14} aria-hidden="true" />
-                            {creating ? 'Generating...' : 'Create Link'}
+                            {creating ? 'Sending...' : 'Send Invite'}
                         </Button>
                     </div>
                 </form>
@@ -275,7 +283,9 @@ export function AdminInvitesPanel() {
                 {latestInviteUrl && (
                     <div className="p-4 rounded-2xl bg-primary/10 border border-primary/30 space-y-2">
                         <div className="text-xs font-bold text-foreground">
-                            One-Time Link Ready for {latestInviteEmail} (shown once — copy now):
+                            {latestEmailSent
+                                ? `Invite emailed to ${latestInviteEmail} (backup one-time link shown once):`
+                                : `One-Time Link Ready for ${latestInviteEmail} (shown once — copy now):`}
                         </div>
                         <div className="flex items-center gap-2">
                             <input

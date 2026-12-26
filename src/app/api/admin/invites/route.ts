@@ -8,6 +8,7 @@ import {
     verifyAdminBearer,
 } from '@/lib/supabase-admin';
 import { SITE_URL } from '@/lib/seo';
+import { sendAdminInviteEmail } from '@/lib/mailer';
 import { isValidUUID } from '@/lib/supabase';
 import { isValidEmail } from '@/lib/utils';
 
@@ -130,11 +131,19 @@ export async function POST(request: Request) {
     }
 
     const inviteUrl = `${SITE_URL}/admin/invite?token=${encodeURIComponent(rawToken)}`;
+    const emailResult = await sendAdminInviteEmail({
+        to: rawEmail,
+        recipientName: rawName || null,
+        inviteUrl,
+        expiresInHours,
+    });
 
     return noStoreJson(
         {
             invite: data,
             inviteUrl,
+            emailSent: emailResult.sent,
+            emailError: emailResult.error,
         },
         201
     );
