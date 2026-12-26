@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase, isSupabaseConfigured, clearAuthStorage } from '@/lib/supabase';
+import { isValidEmail } from '@/lib/utils';
 import { Lock, Mail, Shield, ArrowRight, Sparkles, ArrowLeft, KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -110,7 +111,7 @@ export default function AdminLoginPage() {
             return;
         }
 
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+        if (!isValidEmail(normalizedEmail)) {
             toast.error('Please enter a valid email address');
             return;
         }

@@ -9,11 +9,10 @@ import {
 } from '@/lib/supabase-admin';
 import { SITE_URL } from '@/lib/seo';
 import { isValidUUID } from '@/lib/supabase';
+import { isValidEmail } from '@/lib/utils';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-const EMAIL_REGEX = /^[^\s@<>()[\]\\.,;:\s@"]+@[^\s@<>()[\]\\.,;:\s@"]+\.[^\s@<>()[\]\\.,;:\s@"]{2,}$/;
 
 function isMissingInviteTableError(msg?: string): boolean {
     if (!msg) return false;
@@ -85,7 +84,7 @@ export async function POST(request: Request) {
     const rawName = typeof payload.displayName === 'string' ? payload.displayName.trim() : '';
     const rawHours = typeof payload.expiresInHours === 'number' ? payload.expiresInHours : 24;
 
-    if (!rawEmail || rawEmail.length > 160 || !EMAIL_REGEX.test(rawEmail)) {
+    if (!isValidEmail(rawEmail)) {
         return noStoreJson({ error: 'Please enter a valid target email address.' }, 400);
     }
 

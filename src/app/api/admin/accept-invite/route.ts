@@ -7,12 +7,12 @@ import {
     isAdminServiceConfigured,
     noStoreJson,
 } from '@/lib/supabase-admin';
+import { isValidEmail } from '@/lib/utils';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const TOKEN_FORMAT_REGEX = /^[A-Za-z0-9_-]{32,128}$/;
-const EMAIL_REGEX = /^[^\s@<>()[\]\\.,;:\s@"]+@[^\s@<>()[\]\\.,;:\s@"]+\.[^\s@<>()[\]\\.,;:\s@"]{2,}$/;
 
 const COMMON_WEAK_PASSWORDS = new Set([
     '123456789012',
@@ -121,7 +121,7 @@ export async function POST(request: NextRequest) {
         return noStoreJson({ error: 'Invalid or expired invite link.' }, 400);
     }
 
-    if (!email || !EMAIL_REGEX.test(email)) {
+    if (!isValidEmail(email)) {
         return noStoreJson({ error: 'Invalid email address.' }, 400);
     }
 
