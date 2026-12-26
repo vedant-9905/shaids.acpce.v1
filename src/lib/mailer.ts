@@ -55,8 +55,8 @@ export async function sendAdminInviteEmail({
     const text = [
         `Hello${plainGreetingName},`,
         '',
-        'You have been invited to create an admin account for the SHAIDS ACPCE portal.',
-        `Use the one-time link below within ${expiryLabel} to set your name and private password:`,
+        'You have been invited to SHAIDS - ACPCE as an Admin.',
+        `Use the one-time link below within ${expiryLabel} to set up your account and choose your private password:`,
         '',
         inviteUrl,
         '',
@@ -68,12 +68,12 @@ export async function sendAdminInviteEmail({
 <html lang="en">
 <body style="margin:0;padding:24px;background:#0e0a20;color:#e5e7eb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
   <div style="max-width:520px;margin:0 auto;background:#16112d;border:1px solid rgba(255,255,255,0.12);border-radius:20px;padding:28px;">
-    <h1 style="margin:0 0 12px;font-size:22px;color:#ffffff;">SHAIDS Admin Invitation</h1>
+    <h1 style="margin:0 0 12px;font-size:20px;line-height:1.35;color:#ffffff;">You have been invited to SHAIDS - ACPCE as an Admin</h1>
     <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#cbd5e1;">
       Hello${safeGreetingName},
     </p>
     <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#cbd5e1;">
-      You have been invited to join the SHAIDS ACPCE admin panel. Click the button below within <strong>${escapeHtml(expiryLabel)}</strong> to set your name and private password.
+      You have been invited to <strong>SHAIDS - ACPCE</strong> as an Admin. Click the button below within <strong>${escapeHtml(expiryLabel)}</strong> to set up your account and choose your private password.
     </p>
     <div style="margin:0 0 22px;">
       <a href="${safeUrl}" style="display:inline-block;padding:12px 24px;border-radius:12px;background:#8b5cf6;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;">
@@ -104,7 +104,7 @@ export async function sendAdminInviteEmail({
         await transporter.sendMail({
             from: smtpFrom,
             to,
-            subject: 'Your SHAIDS ACPCE Admin Invite',
+            subject: 'You have been invited to SHAIDS - ACPCE as an Admin',
             text,
             html,
         });
